@@ -93,7 +93,7 @@ input,select{font:inherit;font-size:16px;background:#0f1116;color:var(--ink);bor
 
   <div class="card">
     <h2>Modo de juego</h2>
-    <p class="mute" style="margin:-6px 0 10px;font-size:13px">Versión 39 · las canciones no se repiten hasta que salgan todas las del modo. <button id="reset" class="x" style="padding:4px 6px;min-height:0;font-size:13px;text-decoration:underline">Olvidar las ya jugadas</button></p>
+    <p class="mute" style="margin:-6px 0 10px;font-size:13px">Versión 41 · las canciones no se repiten hasta que salgan todas las del modo. <button id="reset" class="x" style="padding:4px 6px;min-height:0;font-size:13px;text-decoration:underline">Olvidar las ya jugadas</button></p>
     <p class="mute" style="margin:-4px 0 12px;font-size:14px">Toca uno. Con «Mezcla de todo» salen de todos.</p>
     <div class="row" id="cats"></div>
     <button id="amode" class="chip" style="margin-top:12px;width:100%">🎤 Por artistas: elige de 3 a 5</button>
@@ -382,7 +382,7 @@ dialog ol{padding-left:20px;margin:0 0 12px}dialog li{margin-bottom:8px}
 .dg .no{border-color:#7a2433;color:#ff8fa3}.dg .art{border-color:#8a6d12;color:#ffd666}.dg .skip{color:var(--mute)}.dg .ok{border-color:#2f7a3a;color:#7ee081}
 .dsearch{position:relative;margin-top:14px}
 .dsearch input{width:100%}
-.dsug{position:absolute;left:0;right:0;top:100%;z-index:3;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:4px;overflow:hidden}
+.dsug{position:absolute;left:0;right:0;top:100%;z-index:3;max-height:330px;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:4px;overflow:hidden}
 .dsug button{display:block;width:100%;text-align:left;border-radius:0;background:transparent;border-bottom:1px solid var(--line);padding:10px 12px;min-height:44px}
 .dsug small{color:var(--mute)}
 .arch{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:10px}
@@ -769,7 +769,7 @@ async function loadArtists(){
 $('reset').onclick=()=>{used.clear();ban.clear();LS.set('adv_used',[]);LS.set('adv_ban',[]);$('reset').textContent='Hecho';$('reset').disabled=true};
 
 /* ---------- songs ---------- */
-const LV=[{n:'🟢 Calentando',dur:10,cdur:15,odur:15,off:[0,0]},{n:'🟠 Se pone serio',dur:6,cdur:12,odur:12,off:[3,10]},{n:'🔴 Modo Perry',dur:3,cdur:10,odur:9,off:[8,17]}];
+const LV=[{n:'🟢 Calentando',dur:10,cdur:15,odur:12,off:[0,0],ooff:[0,5]},{n:'🟠 Se pone serio',dur:6,cdur:12,odur:8,off:[3,10],ooff:[5,15]},{n:'🔴 Modo Perry',dur:3,cdur:10,odur:5,off:[8,17],ooff:[10,20]}];
 let GDIFF=-1;
 const lvl=(r,N,d=GDIFF)=>{if(d>=0)return d;const p=r/N;return p<=1/3?0:p<=2/3?1:2};
 const lvOff=l=>LV[l].off[0]+Math.random()*(LV[l].off[1]-LV[l].off[0]);
@@ -1093,17 +1093,24 @@ async function olCreate(){
   show('lobby');drawLobby();$('lstart').disabled=true;$('lwait').classList.remove('hide');$('lwait').textContent='Preparando canciones…';
   await olSub();
   if(AM)await loadArtists();else if(PM)await loadPlaylist();else buildDeck();
-  OL.pool=(AM||PM)?(G.adeck||[]).map(x=>({t:x.t,a:x.a})):[...cats].flatMap(c=>catLines(c).map(l=>{const[a,t]=l.split('|');return{t,a}}));
+  OL.pool=(AM||PM)?(G.adeck||[]).map(x=>({t:x.t,a:x.a})):[...cats].flatMap(c=>catLines(c).map(l=>{const[a,t]=l.split('|');return{t,a,c}}));
   OL.pending=nextSong();
   $('lwait').textContent='';drawLobby();
 }
 function olBroadcastLobby(){olPub({t:'lobby',host:OL.host,players:olPlayersArr(),rounds:OL.rounds})}
 $('lstart').onclick=()=>{if(OL&&OL.role==='host'){olPub({t:'start'});olNext()}};
-function makeOpts(s){
-  const seen=new Set([norm(s.t)]),pool=OL.pool.filter(x=>!seen.has(norm(x.t)));
-  const out=[];
-  while(out.length<3&&pool.length){const k=Math.random()*pool.length|0,x=pool.splice(k,1)[0],n=norm(x.t);if(!seen.has(n)){seen.add(n);out.push({t:x.t,a:x.a})}}
-  const list=[...out];const k=Math.random()*(list.length+1)|0;list.splice(k,0,{t:s.t,a:s.a});
+function makeOpts(s,lv=0){
+  const seen=new Set([norm(s.t)]),pick=[];
+  const cand=OL.pool.filter(x=>!seen.has(norm(x.t)));
+  const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+  const sameA=shuf(cand.filter(x=>norm(x.a)===norm(s.a)));
+  const sc=s.cat||(OL.pool.find(x=>norm(x.t)===norm(s.t)&&x.c)||{}).c;
+  const sameC=shuf(cand.filter(x=>x.c&&x.c===sc&&norm(x.a)!==norm(s.a)));
+  const rest=shuf(cand.slice());
+  // nivel 0: al azar con 1 del mismo artista si hay; nivel 1: 2 del mismo artista + mismo género; nivel 2: todo lo posible del mismo artista
+  const plan=lv===0?[[sameA,1],[sameC,1],[rest,3]]:lv===1?[[sameA,2],[sameC,3],[rest,3]]:[[sameA,3],[sameC,3],[rest,3]];
+  for(const[src,n]of plan){let k=0;for(const x of src){if(pick.length>=3||k>=n)break;const t=norm(x.t);if(seen.has(t))continue;seen.add(t);pick.push({t:x.t,a:x.a});k++}}
+  const list=shuf(pick.slice(0,3));const k=Math.random()*(list.length+1)|0;list.splice(k,0,{t:s.t,a:s.a});
   return{list,k};
 }
 async function olNext(){
@@ -1112,9 +1119,9 @@ async function olNext(){
   const s=await OL.pending;
   if(!s){olPub({t:'err'});olOn({t:'err'});return}
   OL.pending=nextSong();OL.cur=s;
-  const o=makeOpts(s);
   const lv=lvl(OL.round,OL.rounds);
-  const q={t:'q',n:OL.round,N:OL.rounds,url:s.url,opts:o.list,k:o.k,lv,dur:LV[lv].odur,off:Math.round(lvOff(lv)*10)/10};
+  const o=makeOpts(s,lv);
+  const q={t:'q',n:OL.round,N:OL.rounds,url:s.url,opts:o.list,k:o.k,lv,dur:LV[lv].odur,off:Math.round((LV[lv].ooff[0]+Math.random()*(LV[lv].ooff[1]-LV[lv].ooff[0]))*10)/10,hideA:lv>=1};
   OL.answers={};OL.k=o.k;
   olPub(q);olOn(q);
   clearTimeout(OL.to);OL.to=setTimeout(olClose,(q.dur+7)*1000);
@@ -1169,8 +1176,8 @@ async function olRestart(){
   Object.values(OL.players).forEach(p=>p.pts=0);OL.round=0;OL.history=[];OL.closed=null;
   PM=null;
   if(OL.reKind==='art'){AM=true;arts=OL.reArts.slice();adiff=GDIFF<0?1:GDIFF;G={am:true,pm:false,players:[],rounds:OL.rounds,round:0,history:[]};await loadArtists();OL.pool=(G.adeck||[]).map(x=>({t:x.t,a:x.a}))}
-  else{AM=false;cats=OL.reCat==='mix'?new Set(Object.keys(CAT)):new Set([OL.reCat]);G={am:false,pm:false,players:[],rounds:OL.rounds,round:0,history:[]};buildDeck();OL.pool=[...cats].flatMap(c=>catLines(c).map(l=>{const[a,t]=l.split('|');return{t,a}}))}
-  if(OL.pool.length<4){AM=false;cats=new Set(Object.keys(CAT));G.am=false;buildDeck();OL.pool=[...cats].flatMap(c=>catLines(c).map(l=>{const[a,t]=l.split('|');return{t,a}}))}
+  else{AM=false;cats=OL.reCat==='mix'?new Set(Object.keys(CAT)):new Set([OL.reCat]);G={am:false,pm:false,players:[],rounds:OL.rounds,round:0,history:[]};buildDeck();OL.pool=[...cats].flatMap(c=>catLines(c).map(l=>{const[a,t]=l.split('|');return{t,a,c}}))}
+  if(OL.pool.length<4){AM=false;cats=new Set(Object.keys(CAT));G.am=false;buildDeck();OL.pool=[...cats].flatMap(c=>catLines(c).map(l=>{const[a,t]=l.split('|');return{t,a,c}}))}
   OL.pending=nextSong();
   olPub({t:'start'});olNext();
 }
@@ -1253,7 +1260,7 @@ function olQuestion(m){
   show('oq');$('ores').classList.add('hide');$('oplay').classList.remove('hide');
   $('ornd').textContent=`${m.n}/${m.N} · ${LV[m.lv||0].n}`;
   $('opg').style.width='0%';$('ostat').textContent='';
-  $('oopts').innerHTML=m.opts.map((o,i)=>`<button class="op" data-o="${i}" style="background:${OLC[i]}" disabled><i>${OLS[i]}</i><span>${esc(o.t)}<br><small>${esc(o.a)}</small></span></button>`).join('');
+  $('oopts').innerHTML=m.opts.map((o,i)=>`<button class="op" data-o="${i}" style="background:${OLC[i]}" disabled><i>${OLS[i]}</i><span>${esc(o.t)}<br><small>${m.hideA?'🙈 artista oculto':esc(o.a)}</small></span></button>`).join('');
   audio.src=m.url;audio.load();
   let c=3;$('ocnt').textContent=c;$('osub').textContent='¡Prepárate!';
   clearInterval(window.olT);cancelAnimationFrame(raf);
@@ -1370,15 +1377,45 @@ function dGuess(g){
 }
 $('dskip').onclick=()=>dGuess({r:'skip',t:'',a:''});
 let dT=0,dQ=0;
+const STOPW=new Set(['el','la','los','las','the','de','del','y','and','a','en','of','feat','ft']);
+const toks=x=>norm(x).split(' ').filter(w=>w&&!STOPW.has(w));
+function lev1(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1}
+function tokHit(q,w){return w.startsWith(q)||(q.length>=4&&(lev1(q,w)||lev1(q,w.slice(0,q.length))))}
+function fuzzyScore(qt,text){const ws=toks(text);let sc=0;for(const q of qt){if(!ws.some(w=>tokHit(q,w)))return -1;sc+=ws.includes(q)?2:1}return sc}
+let LOCALCAT=null;
+function localCat(){
+  if(LOCALCAT)return LOCALCAT;const seen=new Set();LOCALCAT=[];
+  const lines=[...Object.keys(SONGS).flatMap(c=>SONGS[c].split('\n')),...Object.values(DAILY).flatMap(d=>d.l.split('\n'))];
+  for(const l of lines){if(!l||l==='---'||!l.includes('|'))continue;const[a,t]=l.split('|');const k=norm(a)+'|'+norm(t);if(seen.has(k))continue;seen.add(k);LOCALCAT.push({title:t,artist:{name:a},id:null})}
+  return LOCALCAT;
+}
+function sugKey(r){return norm(r.title).replace(/ feat.*| ft .*| with .*|\(.*/,'').trim()+'|'+norm(r.artist.name)}
+async function songSearch(q){
+  const qt=toks(q);if(!qt.length)return[];
+  const local=localCat().map(r=>({r,sc:fuzzyScore(qt,r.artist.name+' '+r.title)})).filter(x=>x.sc>=0).sort((x,y)=>y.sc-x.sc).slice(0,6).map(x=>x.r);
+  const [tr,ar]=await Promise.all([
+    jsonp(`https://api.deezer.com/search?q=${encodeURIComponent(q)}&limit=15&output=jsonp`).catch(()=>({})),
+    jsonp(`https://api.deezer.com/search/artist?q=${encodeURIComponent(q)}&limit=3&output=jsonp`).catch(()=>({}))]);
+  let top=[];
+  const art=(ar.data||[]).find(x=>toks(x.name).some(w=>qt.some(t=>tokHit(t,w))));
+  if(art){
+    try{const tp=await jsonp(`https://api.deezer.com/artist/${art.id}/top?limit=40&output=jsonp`);
+      const rest=qt.filter(t=>!toks(art.name).some(w=>tokHit(t,w)));
+      top=(tp.data||[]).filter(r=>!rest.length||fuzzyScore(rest,r.title)>=0);}catch(e){}
+  }
+  const deez=(tr.data||[]).filter(r=>fuzzyScore(qt,r.artist.name+' '+r.title)>=0).concat((tr.data||[]));
+  const out=[],seen=new Set();
+  for(const r of [...local,...top,...deez]){const k=sugKey(r);if(seen.has(k))continue;seen.add(k);out.push(r);if(out.length>=10)break}
+  return out;
+}
 $('din').oninput=()=>{
   clearTimeout(dT);const q=$('din').value.trim();
   if(q.length<2){$('dsug').classList.add('hide');return}
   dT=setTimeout(async()=>{
     const my=++dQ;
     try{
-      const d=await jsonp(`https://api.deezer.com/search?q=${encodeURIComponent(q)}&limit=8&output=jsonp`);
+      const rs=await songSearch(q);
       if(my!==dQ)return;
-      const rs=(d.data||[]).filter((r,i,a)=>a.findIndex(x=>norm(x.title)===norm(r.title)&&norm(x.artist.name)===norm(r.artist.name))===i).slice(0,6);
       D.sug=rs;
       $('dsug').innerHTML=rs.length?rs.map((r,i)=>`<button data-sg="${i}">${esc(r.title)}<br><small>${esc(r.artist.name)}</small></button>`).join(''):'<button disabled>No encuentro nada con eso</button>';
       $('dsug').classList.remove('hide');
