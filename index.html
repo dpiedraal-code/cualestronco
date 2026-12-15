@@ -69,9 +69,10 @@ input,select{font:inherit;font-size:16px;background:#0f1116;color:var(--ink);bor
   <p style="margin:8px 0 0;font-size:18px">Adivina la canción con tus colegas.</p><p class="mute" style="margin:4px 0 0">Elige cómo queréis jugar.</p>
   <div class="modes">
     <button class="mode go" data-mode="grita"><span class="ic">📣</span><b>Grítalo</b><span>Un móvil en la mesa. Suenan 10 segundos y el que la sepa la grita. Al final marcáis quién acertó el artista y el título. De 2 a 8 jugadores.</span></button>
-    <button class="mode go" data-mode="crono"><span class="ic">⏱️</span><b>Contrarreloj</b><span>Un móvil, un botón por jugador. Suena la canción y el primero que pulsa responde: cuanto antes, más puntos. Si fallas, quedas fuera esa ronda.</span></button>
-    <button class="mode" disabled><span class="ic">📱</span><b>Online <em>Muy pronto</em></b><span>Cada uno con su móvil, como Kahoot. Uno crea la sala y los demás entran con un código.</span></button>
-    <button class="mode" disabled><span class="ic">📅</span><b>Canción del día <em>Muy pronto</em></b><span>La misma canción para todo el mundo. Empiezas con medio segundo y vas desbloqueando más. Con archivo de días anteriores.</span></button>
+    <button class="mode go" data-mode="online"><span class="ic">⏱️</span><b>Contrarreloj</b><span>Cada uno con su móvil, como Kahoot. Uno crea la sala y los demás entran con el enlace. La canción suena en todos a la vez y eliges entre 4 opciones: cuanto antes aciertes, más puntos.</span></button>
+    <button class="chip" id="toJoin" style="width:100%;margin-top:-2px">🔑 Unirme a una sala con código</button>
+    <button class="mode go" data-mode="crono"><span class="ic">🔔</span><b>Pulsador</b><span>Un solo móvil en la mesa, un botón por jugador. El primero que pulsa la dice en voz alta: cuanto antes, más puntos. Si fallas, quedas fuera esa ronda.</span></button>
+        <button class="mode" disabled><span class="ic">📅</span><b>Canción del día <em>Muy pronto</em></b><span>La misma canción para todo el mundo. Empiezas con medio segundo y vas desbloqueando más. Con archivo de días anteriores.</span></button>
   </div>
 </section>
 
@@ -92,7 +93,7 @@ input,select{font:inherit;font-size:16px;background:#0f1116;color:var(--ink);bor
 
   <div class="card">
     <h2>Modo de juego</h2>
-    <p class="mute" style="margin:-6px 0 10px;font-size:13px">Versión 26 · las canciones no se repiten hasta que salgan todas las del modo. <button id="reset" class="x" style="padding:4px 6px;min-height:0;font-size:13px;text-decoration:underline">Olvidar las ya jugadas</button></p>
+    <p class="mute" style="margin:-6px 0 10px;font-size:13px">Versión 27 · las canciones no se repiten hasta que salgan todas las del modo. <button id="reset" class="x" style="padding:4px 6px;min-height:0;font-size:13px;text-decoration:underline">Olvidar las ya jugadas</button></p>
     <p class="mute" style="margin:-4px 0 12px;font-size:14px">Toca uno. Con «Mezcla de todo» salen de todos.</p>
     <div class="row" id="cats"></div>
     <button id="amode" class="chip" style="margin-top:12px;width:100%">🎤 Por artistas: elige de 3 a 5</button>
@@ -261,6 +262,53 @@ dialog ol{padding-left:20px;margin:0 0 12px}dialog li{margin-bottom:8px}
   </div>
 </section>
 
+<style>
+.code{font:700 clamp(54px,18vw,86px)/1 'Space Grotesk',sans-serif;letter-spacing:.08em;color:var(--acc);margin:6px 0 12px}
+.lp{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:18px;border-bottom:1px solid var(--line)}
+.lp:last-child{border:0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.op{min-height:108px;border-radius:16px;color:#fff;font-weight:700;font-size:16px;line-height:1.2;padding:12px;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left}
+.op i{font-style:normal;font-size:22px;opacity:.85}
+.op small{font-weight:500;opacity:.85;font-size:13px}
+.op.sel{outline:4px solid #fff;outline-offset:2px}
+.op.dim{opacity:.3}
+.op.ok{outline:4px solid #7ee081;outline-offset:2px;opacity:1}
+#emopick .em.on{background:var(--line)}
+</style>
+<section id="join" class="hide">
+  <button class="back" data-gohome>← Modos de juego</button>
+  <h1>🔑 Unirme a una sala</h1>
+  <div class="card">
+    <label class="mute" for="jcode">Código de la sala</label>
+    <input id="jcode" maxlength="5" autocomplete="off" style="width:100%;margin:6px 0 14px;font:700 28px 'Space Grotesk',sans-serif;letter-spacing:.1em;text-transform:uppercase">
+    <label class="mute" for="jname">Tu nombre</label>
+    <input id="jname" maxlength="14" autocomplete="off" style="width:100%;margin:6px 0 12px">
+    <div class="row" id="emopick"></div>
+    <button class="pri" id="jgo" style="width:100%;margin-top:16px;font-size:18px">Entrar</button>
+    <p id="jmsg" style="color:var(--acc);margin:10px 0 0"></p>
+  </div>
+</section>
+
+<section id="lobby" class="hide">
+  <p class="mute" style="margin:0">Código de la sala</p>
+  <div class="code" id="lcode"></div>
+  <div class="row"><button class="chip" id="lshare">📲 Pasar el enlace</button><span class="mute" id="lsmsg" style="font-size:14px"></span></div>
+  <div class="card"><h2>En la sala</h2><div id="lplayers"></div></div>
+  <div class="row" style="margin-top:18px"><button class="pri hide" id="lstart" style="font-size:18px;padding:14px 26px">Empezar partida</button><span class="mute" id="lwait">Esperando a que el anfitrión empiece…</span></div>
+  <button class="back" id="lleave" style="margin-top:20px">← Salir de la sala</button>
+</section>
+
+<section id="oq" class="hide">
+  <div class="top"><span class="ttl" id="ornd" style="font-size:22px"></span><button class="help" id="oleave" style="width:auto;padding:0 12px;border-radius:999px;font-size:14px">Salir</button></div>
+  <div id="oplay">
+    <div class="cval"><span id="ocnt">3</span><small id="osub">¡Prepárate!</small></div>
+    <div class="tl"><div class="pg" id="opg"></div></div>
+    <div class="opts" id="oopts"></div>
+    <p id="ostat" class="mute" style="text-align:center;margin-top:16px"></p>
+  </div>
+  <div id="ores" class="card hide"></div>
+</section>
+
 <dialog id="helpd">
   <h2>Cómo se juega</h2>
   <ol>
@@ -271,7 +319,9 @@ dialog ol{padding-left:20px;margin:0 0 12px}dialog li{margin-bottom:8px}
       <br><b>Artista +1</b> y <b>Título +1</b> (en el modo Por artistas solo cuenta la canción).</li>
     <li>Pasad a la siguiente. Al final sale quién ha ganado y la lista de canciones.</li>
   </ol>
-  <h2 style="font-size:18px">⏱️ Contrarreloj</h2>
+  <h2 style="font-size:18px">⏱️ Contrarreloj (cada uno con su móvil)</h2>
+  <p style="margin:0 0 12px">Uno crea la sala y pasa el enlace o el código. Cuando empieza, la canción suena en todos los móviles a la vez y salen 4 opciones: toca la buena lo antes posible. Acertar rápido vale hasta 10 puntos; fallar, 0.</p>
+  <h2 style="font-size:18px">🔔 Pulsador (un móvil)</h2>
   <p style="margin:0 0 12px">Dad a <b>Que suene</b>. El primero que la sepa pulsa <b>su botón</b>: la música se para y la dice en voz alta. Los demás deciden si ha acertado. Cuanto antes pulses, más vale (de 5 a 1 punto). Si fallas, pierdes 1 punto, quedas fuera esa canción y la música sigue para los demás.</p>
   <p class="mute">Trucos: las canciones no se repiten hasta que salen todas. Si una no la conocéis, pulsad «No la conocemos» y no volverá. En el ordenador, la barra espaciadora también reproduce. Para jugar por Discord, compartid la pantalla con el sonido del navegador.</p>
   <form method="dialog"><button class="pri" style="width:100%">Entendido</button></form>
@@ -486,7 +536,18 @@ function drawCats(){
 $('cats').onclick=e=>{const c=e.target.dataset.c;if(!c)return;cats=c==='mix'?new Set(Object.keys(CAT)):new Set([c]);drawCats()};
 drawPlayers();drawCats();
 let MODE='grita';
-document.querySelector('.modes').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b)return;MODE=b.dataset.mode;$('stitle').textContent=MODE==='crono'?'⏱️ Contrarreloj':'📣 Grítalo';show('setup')};
+let saved=null;
+function setMode(m){
+  MODE=m;
+  if(saved&&m!=='online'){[names,pcol,pemo]=saved;saved=null}
+  if(m==='online'&&!saved){saved=[names,pcol,pemo];names=names.slice(0,1);pcol=pcol.slice(0,1);pemo=pemo.slice(0,1)}
+  $('stitle').textContent=m==='crono'?'🔔 Pulsador':m==='online'?'⏱️ Contrarreloj':'📣 Grítalo';
+  const card=$('plist').closest('.card');card.querySelector('h2').textContent=m==='online'?'Tú':'Jugadores';
+  $('addp').style.display=m==='online'?'none':'';
+  $('start').textContent=m==='online'?'Crear sala':'Empezar partida';
+  popen=-1;drawPlayers();
+}
+document.querySelector('.modes').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b)return;setMode(b.dataset.mode);show('setup')};
 $('toHome').onclick=()=>show('home');
 $('toMenu').onclick=()=>{if(!confirm('¿Salir de la partida y volver a la configuración? Se perderán los puntos.'))return;stop();show('setup')};$('toHome2').onclick=()=>{stop();show('home')};
 document.addEventListener('click',e=>{if(e.target.closest('[data-help]')){const d=$('helpd');d.showModal?d.showModal():d.setAttribute('open','')}});
@@ -636,9 +697,10 @@ async function nextSong(){
 }
 
 /* ---------- game ---------- */
-function show(id){for(const s of ['home','setup','game','end'])$(s).classList.toggle('hide',s!==id);window.scrollTo(0,0)}
+function show(id){for(const s of ['home','setup','game','end','join','lobby','oq'])$(s).classList.toggle('hide',s!==id);window.scrollTo(0,0)}
 $('start').onclick=()=>{
   try{audio.src='data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQxAADB8AhSmxhIIEVCSiJrDCQBTcu3UrAIwUdkRgQbFAZC1CQEwTJ9mjRvBA4UOLD8nKVOWfh+UlK3z/177OXrfOdKl7pyn3Xf//WreyTRUoAWgBgkOAGbZHBgG1OF6zM82DWbZaUmMBptgQhGjsyYqc9ae9XFz280948NMBWInljyzsNRFLPWdnZGWrddDsjK1unuSrVN9jJsK8KuQtQCtMBjCEtImISdNKJOopIpBFpNSMbIHCSRpRR5iakjTiyzLhchUUBwCgyKiweBv/7UsQbg8isVNoMPMjAAAA0gAAABEVFGmgqK////9bP/6XCykxBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq';audio.play().then(()=>audio.pause()).catch(()=>{})}catch(e){}
+  if(MODE==='online'){if(AM&&arts.length<3){$('amsg').textContent='Elige al menos 3 artistas';return}olCreate();return}
   const ps=names.map((n,i)=>n.trim()||'Jugador '+(i+1));
   if(AM&&arts.length<3){$('amsg').textContent='Elige al menos 3 artistas';return}
   G={crono:MODE==='crono',am:AM,pm:!!PM,players:ps.map((n,i)=>({n:pemo[i]+' '+n,c:COL[pcol[i]],pts:0})),rounds:+$('rounds').value,round:0,history:[]};
@@ -766,6 +828,171 @@ function finish(){
   $('confetti').innerHTML=Array.from({length:70},(_,k)=>`<i style="left:${Math.random()*100}%;background:${cols[k%cols.length]};animation-delay:${(Math.random()*1.2).toFixed(2)}s;animation-duration:${(2.2+Math.random()*1.8).toFixed(2)}s;transform:rotate(${Math.random()*360|0}deg)"></i>`).join('');
   $('played').innerHTML=G.history.map(h=>`<li>${esc(h.t)} — ${esc(h.a)}${h.who?' · <span style="color:var(--ink)">'+esc(h.who)+'</span>':''}</li>`).join('');
 }
+
+/* ---------- contrarreloj online ---------- */
+const OLC=['#e21b3c','#1368ce','#d89e00','#26890c'],OLS=['▲','◆','●','■'],ODUR=15;
+const rid=n=>Array.from({length:n},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
+let OL=null;
+function olPub(m){m.from=OL.me.id;return fetch('https://ntfy.sh/'+OL.topic,{method:'POST',body:JSON.stringify(m)}).catch(()=>{})}
+function olSub(){
+  if(!OL)return;
+  try{OL.ws&&OL.ws.close()}catch(e){}
+  const ws=new WebSocket('wss://ntfy.sh/'+OL.topic+'/ws');OL.ws=ws;
+  ws.onmessage=e=>{let d,m;try{d=JSON.parse(e.data)}catch(x){return}if(d.event!=='message')return;try{m=JSON.parse(d.message)}catch(x){return}if(!m||m.from===OL.me.id)return;olOn(m)};
+  ws.onclose=()=>{if(OL&&OL.ws===ws)setTimeout(olSub,1500)};
+  return new Promise(r=>{ws.onopen=r;setTimeout(r,4000)});
+}
+function olLeave(){if(OL){const w=OL.ws;OL=null;try{w&&w.close()}catch(e){}}clearInterval(window.olT);cancelAnimationFrame(raf);audio.pause();location.hash='';show('home')}
+$('oleave').onclick=()=>{if(confirm('¿Salir de la partida?'))olLeave()};
+$('lleave').onclick=olLeave;
+document.addEventListener('click',e=>{if(e.target.closest('[data-gohome]'))show('home')});
+function olPlayersArr(){return Object.values(OL.players).sort((a,b)=>a.j-b.j)}
+function drawLobby(){
+  $('lcode').textContent=OL.code;
+  $('lplayers').innerHTML=olPlayersArr().map(p=>`<div class="lp"><span class="dot" style="background:${p.c}"></span>${esc(p.n)}${p.id===OL.host?' <span class="mute" style="font-size:13px">· anfitrión</span>':''}</div>`).join('');
+  const h=OL.role==='host';$('lstart').classList.toggle('hide',!h);$('lwait').classList.toggle('hide',h);
+  $('lstart').disabled=olPlayersArr().length<2;$('lstart').title='Hacen falta al menos 2';
+}
+$('lshare').onclick=async()=>{const url=location.origin+location.pathname+'#sala-'+OL.code;try{if(navigator.share){await navigator.share({title:'¿Cuál es, tronco?',text:'Entra en mi sala, código '+OL.code,url});return}await navigator.clipboard.writeText(url);$('lsmsg').textContent='Enlace copiado'}catch(e){$('lsmsg').textContent=url}};
+
+/* host */
+async function olCreate(){
+  const me={id:rid(8),n:pemo[0]+' '+((names[0]||'').trim()||'Anfitrión'),c:COL[pcol[0]]};
+  const code=rid(5);
+  OL={role:'host',code,topic:'cualestronco-sala-'+code,me,host:me.id,players:{},rounds:+$('rounds').value,round:0,history:[],answers:{}};
+  OL.players[me.id]={...me,pts:0,j:0};
+  G={am:AM,pm:!!PM,players:[],rounds:OL.rounds,round:0,history:[]};
+  location.hash='sala-'+code;
+  show('lobby');drawLobby();$('lstart').disabled=true;$('lwait').classList.remove('hide');$('lwait').textContent='Preparando canciones…';
+  await olSub();
+  if(AM)await loadArtists();else if(PM)await loadPlaylist();else buildDeck();
+  OL.pool=(AM||PM)?(G.adeck||[]).map(x=>({t:x.t,a:x.a})):[...cats].flatMap(c=>SONGS[c].split('\n').map(l=>{const[a,t]=l.split('|');return{t,a}}));
+  OL.pending=nextSong();
+  $('lwait').textContent='';drawLobby();
+}
+function olBroadcastLobby(){olPub({t:'lobby',host:OL.host,players:olPlayersArr(),rounds:OL.rounds})}
+$('lstart').onclick=()=>{if(OL&&OL.role==='host'){olPub({t:'start'});olNext()}};
+function makeOpts(s){
+  const seen=new Set([norm(s.t)]),pool=OL.pool.filter(x=>!seen.has(norm(x.t)));
+  const out=[];
+  while(out.length<3&&pool.length){const k=Math.random()*pool.length|0,x=pool.splice(k,1)[0],n=norm(x.t);if(!seen.has(n)){seen.add(n);out.push({t:x.t,a:x.a})}}
+  const list=[...out];const k=Math.random()*(list.length+1)|0;list.splice(k,0,{t:s.t,a:s.a});
+  return{list,k};
+}
+async function olNext(){
+  OL.round++;
+  if(OL.round>OL.rounds)return olEnd();
+  const s=await OL.pending;
+  if(!s){olPub({t:'err'});olOn({t:'err'});return}
+  OL.pending=nextSong();OL.cur=s;
+  const o=makeOpts(s);
+  const q={t:'q',n:OL.round,N:OL.rounds,url:s.url,opts:o.list,k:o.k};
+  OL.answers={};OL.k=o.k;
+  olPub(q);olOn(q);
+  clearTimeout(OL.to);OL.to=setTimeout(olClose,(ODUR+7)*1000);
+}
+function olClose(){
+  if(!OL||OL.closed===OL.round)return;OL.closed=OL.round;clearTimeout(OL.to);
+  const gains={};
+  for(const p of olPlayersArr()){const a=OL.answers[p.id];const g=a&&a.i===OL.k?Math.max(1,10-Math.floor(a.ms/1500)):0;gains[p.id]=g;OL.players[p.id].pts+=g}
+  const s=OL.cur;
+  OL.history.push({t:s.t,a:s.a,who:olPlayersArr().filter(p=>gains[p.id]).map(p=>p.n+' +'+gains[p.id]).join(', ')||null});
+  const r={t:'r',n:OL.round,last:OL.round>=OL.rounds,k:OL.k,song:{t:s.t,a:s.a,cover:s.cover||'',link:s.link||''},gains,players:olPlayersArr()};
+  olPub(r);olOn(r);
+}
+function olEnd(){const m={t:'end',players:olPlayersArr(),history:OL.history};olPub(m);olOn(m)}
+function olHostAnswer(m){if(!OL.answers[m.id]&&m.n===OL.round){OL.answers[m.id]=m;if(olPlayersArr().every(p=>OL.answers[p.id]))setTimeout(olClose,600)}}
+
+/* guest */
+function drawEmoPick(){$('emopick').innerHTML=EMO.slice(0,12).map(e=>`<button class="em ${e===OL_EMO?'on':''}" data-e="${e}">${e}</button>`).join('')}
+let OL_EMO=EMO[Math.random()*12|0];
+$('emopick').onclick=e=>{const b=e.target.closest('[data-e]');if(b){OL_EMO=b.dataset.e;drawEmoPick()}};
+function openJoin(code){$('jcode').value=code||'';$('jmsg').textContent='';drawEmoPick();show('join')}
+$('toJoin').onclick=()=>openJoin('');
+$('jgo').onclick=async()=>{
+  const code=$('jcode').value.trim().toUpperCase(),nm=$('jname').value.trim();
+  if(code.length<5){$('jmsg').textContent='Escribe el código de 5 letras';return}
+  if(!nm){$('jmsg').textContent='Pon tu nombre';return}
+  try{audio.src='data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA';audio.play().then(()=>audio.pause()).catch(()=>{})}catch(e){}
+  OL={role:'guest',code,topic:'cualestronco-sala-'+code,me:{id:rid(8),n:OL_EMO+' '+nm},players:{},round:0};
+  $('jmsg').textContent='Conectando…';
+  await olSub();
+  olPub({t:'join',id:OL.me.id,n:OL.me.n});
+  location.hash='sala-'+code;
+  OL.joinTO=setTimeout(()=>{if(OL&&!Object.keys(OL.players).length){$('jmsg').textContent='No encuentro esa sala. Revisa el código o pide al anfitrión que la abra.';olPub({t:'join',id:OL.me.id,n:OL.me.n})}},5000);
+};
+
+/* everyone */
+function olOn(m){
+  if(!OL)return;
+  if(m.t==='join'&&OL.role==='host'){
+    if(!OL.players[m.id]){if(OL.round>0)return;const used=olPlayersArr().map(p=>p.c);OL.players[m.id]={id:m.id,n:m.n,c:COL.find(c=>!used.includes(c))||COL[0],pts:0,j:Date.now()}}
+    drawLobby();olBroadcastLobby();return;
+  }
+  if(m.t==='lobby'&&OL.role==='guest'){
+    OL.host=m.host;OL.players={};m.players.forEach(p=>OL.players[p.id]=p);
+    if(!OL.players[OL.me.id])return;
+    clearTimeout(OL.joinTO);if(OL.round===0){show('lobby');drawLobby()}return;
+  }
+  if(m.t==='a'&&OL.role==='host'){olHostAnswer(m);return}
+  if(m.t==='err'){$('ostat').textContent='No se han podido cargar más canciones.';return}
+  if(m.t==='q')return olQuestion(m);
+  if(m.t==='r')return olResult(m);
+  if(m.t==='end'){
+    clearInterval(window.olT);cancelAnimationFrame(raf);audio.pause();
+    G={players:m.players.map(p=>({n:p.n,c:p.c,pts:p.pts})),history:m.history||[]};
+    finish();['again','newp'].forEach(id=>$(id).classList.add('hide'));return;
+  }
+}
+function olQuestion(m){
+  OL.round=m.n;OL.q=m;OL.my=null;OL.t0=0;
+  show('oq');$('ores').classList.add('hide');$('oplay').classList.remove('hide');
+  $('ornd').textContent=`Canción ${m.n} de ${m.N}`;
+  $('opg').style.width='0%';$('ostat').textContent='';
+  $('oopts').innerHTML=m.opts.map((o,i)=>`<button class="op" data-o="${i}" style="background:${OLC[i]}" disabled><i>${OLS[i]}</i><span>${esc(o.t)}<br><small>${esc(o.a)}</small></span></button>`).join('');
+  audio.src=m.url;audio.load();
+  let c=3;$('ocnt').textContent=c;$('osub').textContent='¡Prepárate!';
+  clearInterval(window.olT);cancelAnimationFrame(raf);
+  window.olT=setInterval(()=>{c--;if(c>0){$('ocnt').textContent=c;return}clearInterval(window.olT);olGo()},1000);
+}
+function olGo(){
+  $('oopts').querySelectorAll('.op').forEach(b=>b.disabled=false);
+  $('osub').textContent='puntos si aciertas ya';
+  try{audio.currentTime=0}catch(e){}const p=audio.play();if(p)p.catch(()=>{$('ostat').textContent='Toca la pantalla si no suena'});
+  OL.t0=performance.now();
+  const tick=()=>{if(!OL)return;const t=(performance.now()-OL.t0)/1000;$('opg').style.width=Math.min(t,ODUR)/ODUR*100+'%';
+    if(!OL.my)$('ocnt').textContent=Math.max(1,10-Math.floor(t/1.5));
+    if(audio.currentTime>=ODUR)audio.pause();
+    if(t>=ODUR){if(!OL.my){$('oopts').querySelectorAll('.op').forEach(b=>b.disabled=true);$('ostat').textContent='¡Tiempo! Esperando a los demás…'}return}
+    raf=requestAnimationFrame(tick)};
+  raf=requestAnimationFrame(tick);
+}
+$('oopts').onclick=e=>{
+  const b=e.target.closest('[data-o]');if(!b||!OL||OL.my||!OL.t0)return;
+  const i=+b.dataset.o,ms=Math.round(performance.now()-OL.t0);
+  OL.my={i,ms};
+  $('oopts').querySelectorAll('.op').forEach((x,k)=>{x.disabled=true;x.classList.toggle('sel',k===i);x.classList.toggle('dim',k!==i)});
+  $('ostat').textContent=`Respondido en ${(ms/1000).toFixed(1).replace('.',',')} s. Esperando a los demás…`;
+  const a={t:'a',id:OL.me.id,n:OL.round,i,ms};
+  if(OL.role==='host')olHostAnswer(a);else olPub(a);
+};
+function olResult(m){
+  if(m.n!==OL.round)return;
+  clearInterval(window.olT);cancelAnimationFrame(raf);
+  OL.players={};m.players.forEach(p=>OL.players[p.id]=p);
+  $('oopts').querySelectorAll('.op').forEach((x,k)=>{x.disabled=true;x.classList.toggle('ok',k===m.k);x.classList.toggle('dim',k!==m.k)});
+  const mine=m.gains[OL.me.id]||0,s=m.song;
+  const rank=[...m.players].sort((a,b)=>b.pts-a.pts);
+  $('ores').classList.remove('hide');
+  $('ores').innerHTML=`<p class="big" style="text-align:center;margin:0 0 14px;color:${mine?'#7ee081':'var(--acc)'}">${mine?'¡Bien! +'+mine:OL.my?'¡Fallaste!':'¡Se acabó el tiempo!'}</p>
+    <div class="rev">${s.cover?`<img src="${esc(s.cover)}" alt="">`:''}<div><p class="mute" style="margin:0">Era…</p><p class="ttl">${esc(s.t)}</p><p style="margin:4px 0 0;font-size:18px">${esc(s.a)}</p>${s.link&&/^https:\/\//.test(s.link)?`<a class="btn dz" href="${esc(s.link)}" target="_blank" rel="noopener">Escuchar entera en Deezer</a>`:''}</div></div>
+    <div class="rank" style="margin-top:16px">${rank.map((p,i)=>`<div class="rk"><span class="n">${i+1}</span><span class="dot" style="background:${p.c}"></span><span class="p">${esc(p.n)}${m.gains[p.id]?` <span style="color:#7ee081;font-size:14px">+${m.gains[p.id]}</span>`:''}</span><b>${p.pts}</b></div>`).join('')}</div>
+    ${OL.role==='host'?`<div class="row" style="justify-content:center;margin-top:18px"><button class="pri" id="onext" style="font-size:18px;padding:14px 26px">${m.last?'Ver el podio':'Siguiente canción'}</button></div>`:`<p class="mute" style="text-align:center;margin:16px 0 0">El anfitrión pasará a la siguiente…</p>`}`;
+  if(OL.role==='host')$('onext').onclick=()=>{$('onext').disabled=true;olNext()};
+  try{if(audio.paused){audio.currentTime=Math.min(audio.currentTime,ODUR);audio.play().catch(()=>{})}}catch(e){}
+  $('ores').scrollIntoView({behavior:'smooth',block:'start'});
+}
+if(/^#sala-[A-Z0-9]{5}$/.test(location.hash))openJoin(location.hash.slice(6));
 
 document.addEventListener('keydown',e=>{
   if(!G||$('game').classList.contains('hide')||e.target.tagName==='INPUT')return;
