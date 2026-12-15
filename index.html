@@ -68,11 +68,11 @@ input,select{font:inherit;font-size:16px;background:#0f1116;color:var(--ink);bor
   <h1 class="logo">¿Cuál es, <span style="color:var(--acc)">tronco</span>? <button class="help" data-help aria-label="Cómo se juega">?</button></h1>
   <p style="margin:8px 0 0;font-size:18px">Adivina la canción con tus colegas.</p><p class="mute" style="margin:4px 0 0">Elige cómo queréis jugar.</p>
   <div class="modes">
+    <button class="mode go" id="toDaily"><span class="ic">📅</span><b>Canción del día</b><span>La misma canción para todo el mundo, sin prisa. Empiezas con medio segundo y vas desbloqueando más; la buscas y la eliges. Diarios de reguetón, 40 Principales, rock viejuno y verbena, con archivo de días anteriores.</span></button>
     <button class="mode go" data-mode="grita"><span class="ic">📣</span><b>Grítalo</b><span>Un móvil en la mesa. Suenan 10 segundos y el que la sepa la grita. Al final marcáis quién acertó el artista y el título. De 2 a 8 jugadores.</span></button>
     <button class="mode go" data-mode="online"><span class="ic">⏱️</span><b>Contrarreloj</b><span>Cada uno con su móvil, como Kahoot. Uno crea la sala y los demás entran con el enlace. La canción suena en todos a la vez y eliges entre 4 opciones: cuanto antes aciertes, más puntos.</span></button>
     <button class="chip" id="toJoin" style="width:100%;margin-top:-2px">🔑 Unirme a una sala con código</button>
     <button class="mode go" data-mode="crono"><span class="ic">🔔</span><b>Pulsador</b><span>Un solo móvil en la mesa, un botón por jugador. El primero que pulsa la dice en voz alta y la app enseña la respuesta para comprobarla: cuanto antes, más puntos.</span></button>
-        <button class="mode go" id="toDaily"><span class="ic">📅</span><b>Canción del día</b><span>La misma canción para todo el mundo, sin prisa. Empiezas con medio segundo y vas desbloqueando más; la buscas y la eliges. Diarios de reguetón, 40 Principales, rock viejuno y verbena, con archivo de días anteriores.</span></button>
   </div>
 </section>
 
@@ -93,7 +93,7 @@ input,select{font:inherit;font-size:16px;background:#0f1116;color:var(--ink);bor
 
   <div class="card">
     <h2>Modo de juego</h2>
-    <p class="mute" style="margin:-6px 0 10px;font-size:13px">Versión 28 · las canciones no se repiten hasta que salgan todas las del modo. <button id="reset" class="x" style="padding:4px 6px;min-height:0;font-size:13px;text-decoration:underline">Olvidar las ya jugadas</button></p>
+    <p class="mute" style="margin:-6px 0 10px;font-size:13px">Versión 29 · las canciones no se repiten hasta que salgan todas las del modo. <button id="reset" class="x" style="padding:4px 6px;min-height:0;font-size:13px;text-decoration:underline">Olvidar las ya jugadas</button></p>
     <p class="mute" style="margin:-4px 0 12px;font-size:14px">Toca uno. Con «Mezcla de todo» salen de todos.</p>
     <div class="row" id="cats"></div>
     <button id="amode" class="chip" style="margin-top:12px;width:100%">🎤 Por artistas: elige de 3 a 5</button>
@@ -156,7 +156,8 @@ input,select{font:inherit;font-size:16px;background:#0f1116;color:var(--ink);bor
 .tg{padding:10px 12px;font-size:15px;border:1px solid var(--line);background:transparent}
 .tg.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
 button{touch-action:manipulation}
-.dz{margin-top:12px;font-size:14px;padding:8px 14px;min-height:40px;background:transparent;border:1px solid var(--line);color:var(--ink)}
+.dz{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:14px;font-weight:600;padding:8px 16px;min-height:40px;border-radius:999px;background:#a238ff;color:#fff;border:0;text-decoration:none}
+.dz::before{content:"▶";font-size:11px}
 .foot{margin-top:40px;text-align:center;font-size:13px;color:var(--mute)}
 .foot a{color:var(--mute)}
 .help{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;font:700 18px 'Space Grotesk',sans-serif;background:var(--line);color:var(--ink);vertical-align:middle;margin-left:6px}
