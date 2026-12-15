@@ -93,7 +93,7 @@ input,select{font:inherit;font-size:16px;background:#0f1116;color:var(--ink);bor
 
   <div class="card">
     <h2>Modo de juego</h2>
-    <p class="mute" style="margin:-6px 0 10px;font-size:13px">Versión 29 · las canciones no se repiten hasta que salgan todas las del modo. <button id="reset" class="x" style="padding:4px 6px;min-height:0;font-size:13px;text-decoration:underline">Olvidar las ya jugadas</button></p>
+    <p class="mute" style="margin:-6px 0 10px;font-size:13px">Versión 30 · las canciones no se repiten hasta que salgan todas las del modo. <button id="reset" class="x" style="padding:4px 6px;min-height:0;font-size:13px;text-decoration:underline">Olvidar las ya jugadas</button></p>
     <p class="mute" style="margin:-4px 0 12px;font-size:14px">Toca uno. Con «Mezcla de todo» salen de todos.</p>
     <div class="row" id="cats"></div>
     <button id="amode" class="chip" style="margin-top:12px;width:100%">🎤 Por artistas: elige de 3 a 5</button>
@@ -352,22 +352,60 @@ dialog ol{padding-left:20px;margin:0 0 12px}dialog li{margin-bottom:8px}
 </section>
 
 <dialog id="helpd">
-  <h2>Cómo se juega</h2>
-  <ol>
-    <li><b>Poned vuestros nombres</b> (de 2 a 8) y elegid un modo: reguetón, fiesta y verbena, rap y pop, rock o <b>Por artistas</b>, donde elegís vosotros de 3 a 5 artistas.</li>
-    <li>Dad al <b>▶</b>: suenan <b>10 segundos</b> de una canción al azar.</li>
-    <li><b>Gritad</b> el título y el artista en cuanto la sepáis. Podéis volver a escucharla si nadie la saca.</li>
-    <li>Pulsad <b>Ver qué canción era</b> y marcad a cada uno lo que dijo bien:
-      <br><b>Artista +1</b> y <b>Título +1</b> (en el modo Por artistas solo cuenta la canción).</li>
-    <li>Pasad a la siguiente. Al final sale quién ha ganado y la lista de canciones.</li>
-  </ol>
-  <h2 style="font-size:18px">📅 Canción del día</h2>
-  <p style="margin:0 0 12px">Cada diario tiene una canción al día, la misma para todos. Dale al ▶ para escuchar el trocito, busca la canción y elígela. Si fallas o saltas, se desbloquea más tiempo (0,5 · 1 · 2 · 4 · 8 · 15 s). Tienes 6 intentos. 🟩 acertada · 🟨 artista correcto · 🟥 fallo · ⬛ saltada.</p>
-  <h2 style="font-size:18px">⏱️ Contrarreloj (cada uno con su móvil)</h2>
-  <p style="margin:0 0 12px">Uno crea la sala y pasa el enlace o el código. Cuando empieza, la canción suena en todos los móviles a la vez y salen 4 opciones: toca la buena lo antes posible. Acertar rápido vale hasta 10 puntos; fallar, 0.</p>
-  <h2 style="font-size:18px">🔔 Pulsador (un móvil)</h2>
-  <p style="margin:0 0 12px">Dad a <b>Que suene</b>. El primero que la sepa pulsa <b>su botón</b>: la música se para y dice en voz alta título y artista. Luego pulsáis <b>Comprobar respuesta</b>, sale la canción correcta en pantalla y marcáis lo que acertó: las dos cosas (de 5 a 1 punto según lo rápido), solo una (la mitad) o ninguna (−1).</p>
-  <p class="mute">Trucos: las canciones no se repiten hasta que salen todas. Si una no la conocéis, pulsad «No la conocemos» y no volverá. En el ordenador, la barra espaciadora también reproduce. Para jugar por Discord, compartid la pantalla con el sonido del navegador.</p>
+  <div data-h="home">
+    <h2>Cómo se juega</h2>
+    <p style="margin:0 0 10px">Elige un modo en la portada. Cada uno tiene su propio botón <b>?</b> con las reglas.</p>
+    <ul style="padding-left:20px;margin:0 0 12px">
+      <li><b>📅 Canción del día:</b> una canción al día, sin prisa, para jugar solo y compartir el resultado.</li>
+      <li><b>📣 Grítalo:</b> un móvil en la mesa, gritáis la canción y marcáis quién acertó.</li>
+      <li><b>⏱️ Contrarreloj:</b> cada uno con su móvil, 4 opciones, gana el más rápido.</li>
+      <li><b>🔔 Pulsador:</b> un móvil, un botón por jugador, el primero que pulsa responde.</li>
+    </ul>
+  </div>
+  <div data-h="daily">
+    <h2>📅 Canción del día</h2>
+    <ol>
+      <li>Elige un diario: 🔥 Reguetón, 📻 40 Principales, 🎸 Rock viejuno o 🎉 Verbena. Cada uno tiene <b>una canción al día, la misma para todo el mundo</b>.</li>
+      <li>Dale al <b>▶</b>: suena medio segundo.</li>
+      <li>Escribe en el buscador y <b>elige la canción</b> que crees que es.</li>
+      <li>Si fallas o pulsas <b>Saltar</b>, se desbloquea más tiempo: 1, 2, 4, 8 y 15 segundos. Tienes <b>6 intentos</b>.</li>
+      <li>Al terminar, <b>comparte el resultado</b> en el grupo.</li>
+    </ol>
+    <p class="mute">🟩 acertada · 🟨 artista correcto, canción no · 🟥 fallo · ⬛ saltada. En el archivo tienes los días anteriores gratis.</p>
+  </div>
+  <div data-h="grita">
+    <h2>📣 Grítalo</h2>
+    <ol>
+      <li>Poned vuestros nombres (de 2 a 8), cada uno con su color y emoji, y elegid la música: un estilo, <b>Por artistas</b> o una <b>playlist de Deezer</b>.</li>
+      <li>Dad al <b>▶</b>: suenan <b>10 segundos</b> de una canción al azar.</li>
+      <li><b>Gritad</b> el título y el artista en cuanto la sepáis.</li>
+      <li>Pulsad <b>Ver qué canción era</b> y tocad a quien acertó: un toque <b>+1</b> (artista o canción), dos toques <b>+2</b> (las dos), tres para quitar.</li>
+      <li>Al final, podio con el ganador.</li>
+    </ol>
+    <p class="mute">Las canciones no se repiten hasta que salen todas. Si una no la conocéis, pulsad «No la conocemos» y no volverá. En el ordenador, la barra espaciadora reproduce.</p>
+  </div>
+  <div data-h="online">
+    <h2>⏱️ Contrarreloj</h2>
+    <ol>
+      <li><b>Uno crea la sala</b>: elige la música, pone su nombre y pulsa <b>Crear sala</b>. Sale un código de 5 letras.</li>
+      <li>Pasa el enlace con <b>📲 Pasar el enlace</b>, o los demás tocan <b>🔑 Unirme</b> en la portada y escriben el código.</li>
+      <li>Cuando estéis todos, el anfitrión pulsa <b>Empezar partida</b>.</li>
+      <li>En cada canción: 3, 2, 1… y <b>suena en todos los móviles a la vez</b>. Toca la opción buena de las 4.</li>
+      <li>Cuanto antes aciertes, más puntos: <b>de 10 a 1</b>. Si fallas, 0.</li>
+    </ol>
+    <p class="mute">Vale juntos o a distancia (por ejemplo, en una llamada de Discord). El anfitrión es quien pasa a la siguiente canción.</p>
+  </div>
+  <div data-h="crono">
+    <h2>🔔 Pulsador</h2>
+    <ol>
+      <li>Un solo móvil en la mesa: poned los nombres (de 2 a 8) y elegid la música.</li>
+      <li>Dad a <b>Que suene</b>. Arriba sale lo que vale acertarla <b>ahora mismo</b>: de 5 a 1 punto, baja cada 3 segundos.</li>
+      <li>El primero que la sepa <b>pulsa su botón</b>: la música se para y dice en voz alta título y artista.</li>
+      <li>Pulsad <b>Comprobar respuesta</b>: sale la canción correcta y marcáis lo que dijo:
+        <br><b>las dos</b> = todos los puntos · <b>solo una</b> = la mitad · <b>ninguna</b> = −1.</li>
+      <li>Si nadie la saca en 15 segundos, pulsad <b>Nadie la sabe</b>.</li>
+    </ol>
+  </div>
   <form method="dialog"><button class="pri" style="width:100%">Entendido</button></form>
 </dialog>
 <footer class="foot">
@@ -594,7 +632,11 @@ function setMode(m){
 document.querySelector('.modes').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b)return;setMode(b.dataset.mode);show('setup')};
 $('toHome').onclick=()=>show('home');
 $('toMenu').onclick=()=>{if(!confirm('¿Salir de la partida y volver a la configuración? Se perderán los puntos.'))return;stop();show('setup')};$('toHome2').onclick=()=>{stop();show('home')};
-document.addEventListener('click',e=>{if(e.target.closest('[data-help]')){const d=$('helpd');d.showModal?d.showModal():d.setAttribute('open','')}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-help]')){
+  const vis=id=>!$(id).classList.contains('hide');
+  const ctx=vis('daily')?'daily':(vis('join')||vis('lobby')||vis('oq'))?'online':(vis('setup')||vis('game'))?MODE:vis('end')&&G&&G.crono?'crono':vis('end')?'grita':'home';
+  document.querySelectorAll('#helpd [data-h]').forEach(x=>x.style.display=x.dataset.h===ctx?'':'none');
+  const d=$('helpd');d.showModal?d.showModal():d.setAttribute('open','')}});
 $('share').onclick=async()=>{const url=location.origin+location.pathname;try{if(navigator.share){await navigator.share({title:'¿Cuál es, tronco?',text:'Suenan 10 segundos, ¿quién la saca antes?',url});return}await navigator.clipboard.writeText(url);$('share').textContent='Enlace copiado'}catch(e){}};
 let AM=false,arts=[],adiff=0;
 $('adiff').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;adiff=+b.dataset.d;$('adiff').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
