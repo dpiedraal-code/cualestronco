@@ -71,8 +71,8 @@ input,select{font:inherit;font-size:16px;background:#0f1116;color:var(--ink);bor
     <button class="mode go" data-mode="grita"><span class="ic">📣</span><b>Grítalo</b><span>Un móvil en la mesa. Suenan 10 segundos y el que la sepa la grita. Al final marcáis quién acertó el artista y el título. De 2 a 8 jugadores.</span></button>
     <button class="mode go" data-mode="online"><span class="ic">⏱️</span><b>Contrarreloj</b><span>Cada uno con su móvil, como Kahoot. Uno crea la sala y los demás entran con el enlace. La canción suena en todos a la vez y eliges entre 4 opciones: cuanto antes aciertes, más puntos.</span></button>
     <button class="chip" id="toJoin" style="width:100%;margin-top:-2px">🔑 Unirme a una sala con código</button>
-    <button class="mode go" data-mode="crono"><span class="ic">🔔</span><b>Pulsador</b><span>Un solo móvil en la mesa, un botón por jugador. El primero que pulsa la dice en voz alta: cuanto antes, más puntos. Si fallas, quedas fuera esa ronda.</span></button>
-        <button class="mode" disabled><span class="ic">📅</span><b>Canción del día <em>Muy pronto</em></b><span>La misma canción para todo el mundo. Empiezas con medio segundo y vas desbloqueando más. Con archivo de días anteriores.</span></button>
+    <button class="mode go" data-mode="crono"><span class="ic">🔔</span><b>Pulsador</b><span>Un solo móvil en la mesa, un botón por jugador. El primero que pulsa la dice en voz alta y la app enseña la respuesta para comprobarla: cuanto antes, más puntos.</span></button>
+        <button class="mode go" id="toDaily"><span class="ic">📅</span><b>Canción del día</b><span>La misma canción para todo el mundo, sin prisa. Empiezas con medio segundo y vas desbloqueando más; la buscas y la eliges. Diarios de reguetón, 40 Principales, rock viejuno y verbena, con archivo de días anteriores.</span></button>
   </div>
 </section>
 
@@ -93,7 +93,7 @@ input,select{font:inherit;font-size:16px;background:#0f1116;color:var(--ink);bor
 
   <div class="card">
     <h2>Modo de juego</h2>
-    <p class="mute" style="margin:-6px 0 10px;font-size:13px">Versión 27 · las canciones no se repiten hasta que salgan todas las del modo. <button id="reset" class="x" style="padding:4px 6px;min-height:0;font-size:13px;text-decoration:underline">Olvidar las ya jugadas</button></p>
+    <p class="mute" style="margin:-6px 0 10px;font-size:13px">Versión 28 · las canciones no se repiten hasta que salgan todas las del modo. <button id="reset" class="x" style="padding:4px 6px;min-height:0;font-size:13px;text-decoration:underline">Olvidar las ya jugadas</button></p>
     <p class="mute" style="margin:-4px 0 12px;font-size:14px">Toca uno. Con «Mezcla de todo» salen de todos.</p>
     <div class="row" id="cats"></div>
     <button id="amode" class="chip" style="margin-top:12px;width:100%">🎤 Por artistas: elige de 3 a 5</button>
@@ -309,6 +309,47 @@ dialog ol{padding-left:20px;margin:0 0 12px}dialog li{margin-bottom:8px}
   <div id="ores" class="card hide"></div>
 </section>
 
+<style>
+.dtabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-top:14px}
+.dtabs .chip{flex:none}
+.dseg{position:relative;height:14px;background:#0f1116;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-top:18px}
+.dseg .un{position:absolute;inset:0 auto 0 0;background:#2d313c;transition:width .25s}
+.dseg .pg{position:absolute;inset:0 auto 0 0;background:var(--acc)}
+.dseg i{position:absolute;top:0;bottom:0;width:2px;background:var(--bg)}
+.dmarks{position:relative;height:18px;font-size:12px;color:var(--mute);margin-top:4px}
+.dmarks span{position:absolute;transform:translateX(-50%)}
+.dg{display:grid;gap:6px;margin-top:16px}
+.dg div{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px;display:flex;align-items:center;gap:8px}
+.dg .no{border-color:#7a2433;color:#ff8fa3}.dg .art{border-color:#8a6d12;color:#ffd666}.dg .skip{color:var(--mute)}.dg .ok{border-color:#2f7a3a;color:#7ee081}
+.dsearch{position:relative;margin-top:14px}
+.dsearch input{width:100%}
+.dsug{position:absolute;left:0;right:0;top:100%;z-index:3;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:4px;overflow:hidden}
+.dsug button{display:block;width:100%;text-align:left;border-radius:0;background:transparent;border-bottom:1px solid var(--line);padding:10px 12px;min-height:44px}
+.dsug small{color:var(--mute)}
+.arch{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:10px}
+.arch button{padding:8px 4px;flex-direction:column;font-size:13px;min-height:56px}
+.arch button b{font-size:16px}
+</style>
+<section id="daily" class="hide">
+  <button class="back" data-gohome>← Modos de juego</button>
+  <h1>📅 Canción del día <button class="help" data-help aria-label="Cómo se juega">?</button></h1>
+  <div class="dtabs" id="dtabs"></div>
+  <p class="mute" id="dinfo" style="margin:12px 0 0"></p>
+  <div id="dload" class="mute" style="padding:30px 0;text-align:center">Cargando…</div>
+  <div id="dgame" class="hide">
+    <div class="dseg" id="dseg"><div class="un" id="dun"></div><div class="pg" id="dpg"></div></div>
+    <div class="dmarks" id="dmarks"></div>
+    <div class="ctrl" style="margin-top:12px"><button id="dplay" class="pri" style="width:72px;height:72px;border-radius:50%;font-size:26px;padding:0" aria-label="Escuchar">▶</button></div>
+    <div id="dask">
+      <div class="dsearch"><input id="din" placeholder="Busca la canción o el artista…" autocomplete="off"><div class="dsug hide" id="dsug"></div></div>
+      <div class="row" style="justify-content:center;margin-top:10px"><button id="dskip">Saltar (+tiempo)</button></div>
+    </div>
+    <div class="dg" id="dg"></div>
+    <div id="dend" class="card hide"></div>
+  </div>
+  <div class="card"><h2>Archivo</h2><p class="mute" style="margin:-6px 0 0;font-size:14px">Los días anteriores, gratis. ✅ acertada · ❌ fallada</p><div class="arch" id="darch"></div></div>
+</section>
+
 <dialog id="helpd">
   <h2>Cómo se juega</h2>
   <ol>
@@ -319,10 +360,12 @@ dialog ol{padding-left:20px;margin:0 0 12px}dialog li{margin-bottom:8px}
       <br><b>Artista +1</b> y <b>Título +1</b> (en el modo Por artistas solo cuenta la canción).</li>
     <li>Pasad a la siguiente. Al final sale quién ha ganado y la lista de canciones.</li>
   </ol>
+  <h2 style="font-size:18px">📅 Canción del día</h2>
+  <p style="margin:0 0 12px">Cada diario tiene una canción al día, la misma para todos. Dale al ▶ para escuchar el trocito, busca la canción y elígela. Si fallas o saltas, se desbloquea más tiempo (0,5 · 1 · 2 · 4 · 8 · 15 s). Tienes 6 intentos. 🟩 acertada · 🟨 artista correcto · 🟥 fallo · ⬛ saltada.</p>
   <h2 style="font-size:18px">⏱️ Contrarreloj (cada uno con su móvil)</h2>
   <p style="margin:0 0 12px">Uno crea la sala y pasa el enlace o el código. Cuando empieza, la canción suena en todos los móviles a la vez y salen 4 opciones: toca la buena lo antes posible. Acertar rápido vale hasta 10 puntos; fallar, 0.</p>
   <h2 style="font-size:18px">🔔 Pulsador (un móvil)</h2>
-  <p style="margin:0 0 12px">Dad a <b>Que suene</b>. El primero que la sepa pulsa <b>su botón</b>: la música se para y la dice en voz alta. Los demás deciden si ha acertado. Cuanto antes pulses, más vale (de 5 a 1 punto). Si fallas, pierdes 1 punto, quedas fuera esa canción y la música sigue para los demás.</p>
+  <p style="margin:0 0 12px">Dad a <b>Que suene</b>. El primero que la sepa pulsa <b>su botón</b>: la música se para y dice en voz alta título y artista. Luego pulsáis <b>Comprobar respuesta</b>, sale la canción correcta en pantalla y marcáis lo que acertó: las dos cosas (de 5 a 1 punto según lo rápido), solo una (la mitad) o ninguna (−1).</p>
   <p class="mute">Trucos: las canciones no se repiten hasta que salen todas. Si una no la conocéis, pulsad «No la conocemos» y no volverá. En el ordenador, la barra espaciadora también reproduce. Para jugar por Discord, compartid la pantalla con el sonido del navegador.</p>
   <form method="dialog"><button class="pri" style="width:100%">Entendido</button></form>
 </dialog>
@@ -588,7 +631,7 @@ async function loadPlaylist(){
   const out=[];let url=`https://api.deezer.com/playlist/${PM.id}/tracks?limit=100&index=0&output=jsonp`;
   for(let page=0;page<4&&url;page++){
     try{const d=await jsonp(url+(url.includes('output=jsonp')?'':'&output=jsonp'));
-      for(const r of d.data||[]){if(!r.preview)continue;out.push({cat:'pl',a:r.artist.name,t:r.title,id:'pl|'+r.id,url:r.preview,link:r.link,src:'Deezer',cover:r.album&&(r.album.cover_big||r.album.cover_medium)||''})}
+      for(const r of d.data||[]){if(!r.preview)continue;out.push({cat:'pl',a:r.artist.name,t:r.title,id:'pl|'+r.id,url:r.preview,link:r.link,did:r.id,src:'Deezer',cover:r.album&&(r.album.cover_big||r.album.cover_medium)||''})}
       url=d.next||null;
     }catch(e){break}
   }
@@ -697,7 +740,7 @@ async function nextSong(){
 }
 
 /* ---------- game ---------- */
-function show(id){for(const s of ['home','setup','game','end','join','lobby','oq'])$(s).classList.toggle('hide',s!==id);window.scrollTo(0,0)}
+function show(id){for(const s of ['home','setup','game','end','join','lobby','oq','daily'])$(s).classList.toggle('hide',s!==id);window.scrollTo(0,0)}
 $('start').onclick=()=>{
   try{audio.src='data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQxAADB8AhSmxhIIEVCSiJrDCQBTcu3UrAIwUdkRgQbFAZC1CQEwTJ9mjRvBA4UOLD8nKVOWfh+UlK3z/177OXrfOdKl7pyn3Xf//WreyTRUoAWgBgkOAGbZHBgG1OF6zM82DWbZaUmMBptgQhGjsyYqc9ae9XFz280948NMBWInljyzsNRFLPWdnZGWrddDsjK1unuSrVN9jJsK8KuQtQCtMBjCEtImISdNKJOopIpBFpNSMbIHCSRpRR5iakjTiyzLhchUUBwCgyKiweBv/7UsQbg8isVNoMPMjAAAA0gAAABEVFGmgqK////9bP/6XCykxBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq';audio.play().then(()=>audio.pause()).catch(()=>{})}catch(e){}
   if(MODE==='online'){if(AM&&arts.length<3){$('amsg').textContent='Elige al menos 3 artistas';return}olCreate();return}
@@ -794,19 +837,26 @@ $('cbuzz').onclick=e=>{
   cancelAnimationFrame(raf);audio.pause();G.phase='judge';
   const pts=cPts(G.ct),p=G.players[i];
   $('cboard').classList.add('hide');$('panel').classList.remove('hide');
-  $('panel').innerHTML=`<p class="mute" style="margin:0">Ha pulsado primero, a los ${G.ct.toFixed(1).replace('.',',')} s</p><p class="big" style="color:${p.c};font-size:30px;margin:4px 0 6px">${esc(p.n)}</p><p style="margin:0 0 16px">¡Que diga la canción! Los demás: ¿ha acertado?</p><div class="row" style="justify-content:center"><button class="pri" id="cok">✓ Acertó · +${pts}</button><button id="cko">✗ Falló · −1</button></div>`;
-  $('cok').onclick=()=>{p.pts+=pts;drawScores();cReveal(i,pts)};
-  $('cko').onclick=()=>{p.pts-=1;drawScores();G.cout.add(i);$('panel').classList.add('hide');$('cboard').classList.remove('hide');G.phase='play';drawCBuzz();if(G.cout.size>=G.players.length){cReveal(null,0);return}cPlay()};
+  const sc=G.cur;
+  $('panel').innerHTML=`<p class="mute" style="margin:0">Ha pulsado primero, a los ${G.ct.toFixed(1).replace('.',',')} s</p><p class="big" style="color:${p.c};font-size:30px;margin:4px 0 6px">${esc(p.n)}</p><p style="margin:0 0 16px">¡Que diga en voz alta el título y el artista! Cuando lo haya dicho, comprobadlo.</p><div class="row" style="justify-content:center"><button class="pri" id="cchk">Comprobar respuesta</button></div><div id="cans" class="hide"></div>`;
+  $('cchk').onclick=()=>{
+    $('cchk').parentElement.classList.add('hide');
+    $('cans').classList.remove('hide');
+    $('cans').innerHTML=`<div class="rev" style="margin-top:6px">${sc.cover?`<img src="${esc(sc.cover)}" alt="">`:''}<div><p class="mute" style="margin:0">La respuesta es…</p><p class="ttl">${esc(sc.t)}</p><p style="margin:4px 0 0;font-size:18px">${esc(sc.a)}</p></div></div><p style="margin:16px 0 10px">¿Qué ha dicho ${esc(p.n)}?</p><div class="row" style="justify-content:center"><button class="pri" id="cok">✓ Título y artista · +${pts}</button><button id="chalf">Solo una de las dos · +${Math.max(1,Math.ceil(pts/2))}</button><button id="cko">✗ Ninguna · −1</button></div>`;
+    $('cok').onclick=()=>{p.pts+=pts;drawScores();cReveal(i,pts)};
+    $('chalf').onclick=()=>{const h=Math.max(1,Math.ceil(pts/2));p.pts+=h;drawScores();cReveal(i,h)};
+    $('cko').onclick=()=>{p.pts-=1;drawScores();cReveal(i,-1)};
+  };
 };
 function cReveal(i,pts){
   cancelAnimationFrame(raf);audio.pause();G.phase='reveal';
   const s=G.cur,last=G.round>=G.rounds,p=i!=null?G.players[i]:null;
   $('cboard').classList.add('hide');$('panel').classList.remove('hide');
-  $('panel').innerHTML=`${p?`<p class="big" style="color:${p.c};font-size:28px;margin:0 0 14px;text-align:center">🎯 ${esc(p.n)} +${pts}</p>`:`<p class="mute" style="margin:0 0 14px;text-align:center">Nadie la ha sacado</p>`}<div class="rev">${s.cover?`<img src="${esc(s.cover)}" alt="">`:''}<div><p class="mute" style="margin:0">Era…</p><p class="ttl">${esc(s.t)}</p><p style="margin:4px 0 0;font-size:18px">${esc(s.a)}</p>${s.link&&/^https:\/\//.test(s.link)?`<a class="btn dz" href="${esc(s.link)}" target="_blank" rel="noopener">Escuchar entera en ${s.src==='Apple'?'Apple Music':'Deezer'}</a>`:''}</div></div>
+  $('panel').innerHTML=`${p?`<p class="big" style="color:${p.c};font-size:28px;margin:0 0 14px;text-align:center">${pts>0?'🎯 '+esc(p.n)+' +'+pts:'❌ '+esc(p.n)+' −1'}</p>`:`<p class="mute" style="margin:0 0 14px;text-align:center">Nadie la ha sacado</p>`}<div class="rev">${s.cover?`<img src="${esc(s.cover)}" alt="">`:''}<div><p class="mute" style="margin:0">Era…</p><p class="ttl">${esc(s.t)}</p><p style="margin:4px 0 0;font-size:18px">${esc(s.a)}</p>${s.link&&/^https:\/\//.test(s.link)?`<a class="btn dz" href="${esc(s.link)}" target="_blank" rel="noopener">Escuchar entera en ${s.src==='Apple'?'Apple Music':'Deezer'}</a>`:''}</div></div>
     <div class="row" style="justify-content:center;margin-top:18px"><button id="replay">Escucharla otra vez</button><button id="ban">No la conocemos, no ponerla más</button><button class="pri" id="nx">${last?'Ver resultados':'Siguiente canción'}</button></div>`;
   $('replay').onclick=()=>playTo(30);
   $('ban').onclick=()=>{const on=!ban.has(s.id);on?ban.add(s.id):ban.delete(s.id);LS.set('adv_ban',[...ban]);$('ban').textContent=on?'✓ No volverá a salir (toca para deshacer)':'No la conocemos, no ponerla más';$('ban').classList.toggle('on',on)};
-  $('nx').onclick=()=>{G.history.push({t:s.t,a:s.a,who:p?p.n+' +'+pts:null});newRound()};
+  $('nx').onclick=()=>{G.history.push({t:s.t,a:s.a,who:p&&pts>0?p.n+' +'+pts:null});newRound()};
   playTo(30);
 }
 
@@ -993,6 +1043,112 @@ function olResult(m){
   $('ores').scrollIntoView({behavior:'smooth',block:'start'});
 }
 if(/^#sala-[A-Z0-9]{5}$/.test(location.hash))openJoin(location.hash.slice(6));
+
+const DAILY={"reg": {"n": "🔥 Reguetón", "l": "Bad Bunny|Tití Me Preguntó\nBad Bunny|DtMF\nQuevedo|Columbia\nBizarrap & Quevedo|Quevedo: Bzrp Music Sessions, Vol. 52\nFeid|Classy 101\nFeid|Normal\nKarol G|Provenza\nKarol G|Tusa\nRauw Alejandro|Todo de Ti\nRauw Alejandro|Desesperados\nMyke Towers|Lala\nMyke Towers|La Falda\nSaiko|Supernova\nDJ Snake|Taki Taki\nOzuna|Baila Baila Baila\nAnuel AA|China\nDaddy Yankee|Gasolina\nDaddy Yankee|Con Calma\nDon Omar|Danza Kuduro\nDon Omar|Dile\nJ Balvin|Mi Gente\nJ Balvin|Ginza\nNicky Jam|El Perdón\nNicky Jam|Travesuras\nMaluma|Felices los 4\nMaluma|Hawái\nWisin & Yandel|Rakata\nZion & Lennox|Otra Vez\nFarruko|Pepas\nSech|Otro Trago\nLuis Fonsi|Despacito\nBecky G|Mayores\nNatti Natasha|Criminal\nManuel Turizo|La Bachata\nYoung Miko|Lisa\nJhayco|Holanda\nMora|Tus Lágrimas\nEladio Carrión|Si La Calle Llama\nPeso Pluma|Ella Baila Sola\nFloyyMenor & Cris MJ|Gata Only\nCris MJ|Si No Es Contigo\nRyan Castro|Monastery\nArcángel|Me Prefieres a Mí\nPlan B|Candy\nIvy Queen|Quiero Bailar\nLunay|Soltera\nJowell & Randy|Bonita\nOmar Montes & Bad Gyal|Alocao"}, "pop": {"n": "📻 40 Principales", "l": "Aitana|Los Ángeles\nAitana|Superestrella\nRosalía|Despechá\nRosalía|Saoko\nBizarrap & Shakira|Shakira: Bzrp Music Sessions, Vol. 53\nSebastián Yatra|Tacones rojos\nPablo Alborán|Solamente tú\nLola Indigo|Mujer Bruja\nAna Mena|Las 12\nDani Fernández|Dos besos\nManuel Carrasco|Qué bonito es querer\nMorat|Cómo te atreves\nNebulossa|Zorra\nChanel|SloMo\nKidd Voodoo & JC Reyes|Me Mareo\nEnrique Iglesias|Bailando\nAlejandro Sanz|Corazón partío\nDua Lipa|Levitating\nDua Lipa|Houdini\nThe Weeknd|Blinding Lights\nEd Sheeran|Shape of You\nEd Sheeran|Perfect\nHarry Styles|As It Was\nMiley Cyrus|Flowers\nBillie Eilish|Birds of a Feather\nSabrina Carpenter|Espresso\nTaylor Swift|Shake It Off\nTaylor Swift|Anti-Hero\nLady Gaga & Bruno Mars|Die With A Smile\nROSÉ & Bruno Mars|APT.\nBenson Boone|Beautiful Things\nTeddy Swims|Lose Control\nTate McRae|greedy\nChappell Roan|Good Luck, Babe!\nOlivia Rodrigo|drivers license\nColdplay|Viva la Vida\nImagine Dragons|Believer\nAvicii|Wake Me Up\nDavid Guetta|Titanium\nRihanna|Umbrella\nMark Ronson|Uptown Funk\nPharrell Williams|Happy\nShawn Mendes|Señorita\nJustin Bieber|Sorry\nAlex Warren|Ordinary\nGracie Abrams|That's So True\nLady Gaga|Abracadabra\nCalvin Harris|Summer"}, "rock": {"n": "🎸 Rock viejuno", "l": "Nirvana|Smells Like Teen Spirit\nNirvana|Come As You Are\nLinkin Park|In the End\nLinkin Park|Numb\nGreen Day|Boulevard of Broken Dreams\nGreen Day|American Idiot\nThe Offspring|The Kids Aren't Alright\nThe Offspring|Pretty Fly (For a White Guy)\nBlink-182|All the Small Things\nRed Hot Chili Peppers|Californication\nRed Hot Chili Peppers|Can't Stop\nSystem Of A Down|Chop Suey!\nSystem Of A Down|Toxicity\nEvanescence|Bring Me To Life\nLimp Bizkit|Rollin' (Air Raid Vehicle)\nFoo Fighters|The Pretender\nFoo Fighters|Everlong\nRage Against The Machine|Killing In the Name\nThe White Stripes|Seven Nation Army\nThe Killers|Mr. Brightside\nArctic Monkeys|Do I Wanna Know?\nArctic Monkeys|I Bet You Look Good On The Dancefloor\nOasis|Wonderwall\nOasis|Don't Look Back In Anger\nRadiohead|Creep\nMuse|Uprising\nMuse|Supermassive Black Hole\nMetallica|Enter Sandman\nMetallica|Nothing Else Matters\nGuns N' Roses|Sweet Child O' Mine\nAC/DC|Highway to Hell\nAC/DC|Thunderstruck\nBon Jovi|Livin' On A Prayer\nQueen|Bohemian Rhapsody\nMy Chemical Romance|Welcome to the Black Parade\nPapa Roach|Last Resort\nExtremoduro|So payaso\nHéroes del Silencio|Entre dos tierras\nHéroes del Silencio|La chispa adecuada\nPlatero y Tú|Juliette\nLeño|Maneras de vivir\nEl Último de la Fila|Insurrección\nLos Rodríguez|Sin documentos\nLoquillo|Cadillac solitario\nBarón Rojo|Los rockeros van al infierno\nFito & Fitipaldis|Soldadito marinero"}, "es": {"n": "🎉 Fiesta y verbena", "l": "Paquito el Chocolatero|Paquito el Chocolatero\nChocolate|Mayonesa\nKing África|La Bomba\nKing África|Animal\nGeorgie Dann|El Chiringuito\nHenry Méndez|El Tiburón\nJuan Magán|Bailando por ahí\nCamela|Cuando zarpa el amor\nCamela|Lágrimas de amor\nCafé Quijano|La Lola\nSeguridad Social|Chiquilla\nHombres G|Devuélveme a mi chica\nMecano|Me cuesta tanto olvidarte\nMecano|Hijo de la luna\nAlaska y Dinarama|A quién le importa\nRaphael|Mi gran noche\nRaphael|Escándalo\nMónica Naranjo|Sobreviviré\nLos Chunguitos|Me quedo contigo\nFórmula V|Eva María\nLos Diablos|Un rayo de sol\nDanza Invisible|Sabor de amor\nDavid Civera|Que la detengan\nChenoa|Cuando tú vas\nDavid Bisbal|Bulería\nEstopa|Como Camarón\nEstopa|La raja de tu falda\nEl Canto del Loco|Zapatillas\nLa Oreja de Van Gogh|Rosas\nAmaral|Sin ti no soy nada\nLos Manolos|All My Loving\nLos Del Río|Macarena\nLas Ketchup|Aserejé\nMelendi|Caminando por la vida\nMelendi|Lágrimas desordenadas\nBom Bom Chip|El baile del gorila\nGeorgie Dann|Carnaval, carnaval\nCarlos Baute|Colgando en tus manos\nRosana|A fuego lento"}};
+/* ---------- canción del día ---------- */
+const DST=[0.5,1,2,4,8,15],DMAX=15,DLAUNCH=[2026,11,15];
+const dayNum=(d=new Date())=>Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(...DLAUNCH))/864e5)+1;
+const dayDate=n=>new Date(DLAUNCH[0],DLAUNCH[1],DLAUNCH[2]+n-1);
+function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+function dOrder(cat){const l=DAILY[cat].l.split('\n'),r=seeded('ct-'+cat);for(let i=l.length-1;i>0;i--){const j=r()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}return l}
+const DS={get(){try{return JSON.parse(localStorage.getItem('ct_daily')||'{}')}catch(e){return{}}},set(v){try{localStorage.setItem('ct_daily',JSON.stringify(v))}catch(e){}}};
+let D={cat:'reg',n:1,song:null};
+function dState(){const all=DS.get();return(all[D.cat]||{})[D.n]||{g:[],done:false,win:false}}
+function dSave(st){const all=DS.get();all[D.cat]=all[D.cat]||{};all[D.cat][D.n]=st;DS.set(all)}
+$('toDaily').onclick=()=>{show('daily');dOpen(D.cat,dayNum())};
+function dTabs(){$('dtabs').innerHTML=Object.keys(DAILY).map(k=>`<button class="chip ${k===D.cat?'on':''}" data-dc="${k}">${DAILY[k].n}</button>`).join('')}
+$('dtabs').onclick=e=>{const b=e.target.closest('[data-dc]');if(b)dOpen(b.dataset.dc,dayNum())};
+function dArch(){
+  const all=DS.get()[D.cat]||{},today=dayNum();let h='';
+  for(let n=today;n>=Math.max(1,today-59);n--){const st=all[n];const ic=st&&st.done?(st.win?'✅':'❌'):'';const d=dayDate(n);h+=`<button class="${n===D.n?'on chip':''}" data-dn="${n}"><b>#${n}</b>${d.getDate()}/${d.getMonth()+1} ${ic}</button>`}
+  $('darch').innerHTML=h;
+}
+$('darch').onclick=e=>{const b=e.target.closest('[data-dn]');if(b){dOpen(D.cat,+b.dataset.dn);window.scrollTo({top:0,behavior:'smooth'})}};
+async function dOpen(cat,n){
+  cancelAnimationFrame(raf);audio.pause();$('dplay').textContent='▶';
+  D={cat,n,song:null};dTabs();dArch();
+  const d=dayDate(n);
+  $('dinfo').textContent=`${DAILY[cat].n} · #${n} · ${d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}${n===dayNum()?' (hoy)':''}`;
+  $('dgame').classList.add('hide');$('dload').classList.remove('hide');$('dload').textContent='Cargando la canción…';
+  const order=dOrder(cat);let song=null;
+  for(let k=0;k<4&&!song;k++){
+    const [a,t]=order[(n-1+k*7)%order.length].split('|');
+    try{song=await lookup({cat,a,t,id:'d|'+a+'|'+t})}catch(e){}
+  }
+  if(D.cat!==cat||D.n!==n)return;
+  D.song=song;
+  if(!song){$('dload').textContent='No se ha podido cargar la canción. Revisa tu conexión y vuelve a intentarlo.';return}
+  audio.src=song.url;audio.load();
+  $('dload').classList.add('hide');$('dgame').classList.remove('hide');
+  dDraw();
+}
+function dStage(st){return Math.min(st.g.length,DST.length-1)}
+function dDraw(){
+  const st=dState(),stg=st.done?DST.length-1:dStage(st);
+  $('dun').style.width=DST[stg]/DMAX*100+'%';$('dpg').style.width='0%';
+  $('dseg').querySelectorAll('i').forEach(x=>x.remove());
+  DST.slice(0,-1).forEach(v=>{const i=document.createElement('i');i.style.left=v/DMAX*100+'%';$('dseg').appendChild(i)});
+  $('dmarks').innerHTML=DST.map((v,i)=>i===1?'':`<span style="left:${Math.min(96,Math.max(4,v/DMAX*100))}%;${i<=stg?'color:var(--ink);font-weight:600':''}">${String(v).replace('.',',')}s</span>`).join('');
+  const rows=[];for(let i=0;i<6;i++){const g=st.g[i];rows.push(g?`<div class="${g.r}">${g.r==='skip'?'⬛ Saltada':(g.r==='ok'?'🟩 ':g.r==='art'?'🟨 ':'🟥 ')+esc(g.t)+' <small style="opacity:.7">· '+esc(g.a)+'</small>'}</div>`:'<div></div>')}
+  $('dg').innerHTML=rows.join('');
+  $('dask').classList.toggle('hide',st.done);
+  $('dskip').textContent=st.g.length>=5?'Rendirse':`Saltar (+${String(DST[Math.min(st.g.length+1,5)]-DST[stg]).replace('.',',')} s)`;
+  $('dend').classList.toggle('hide',!st.done);
+  if(st.done)dEnd(st);
+}
+function dPlay(){
+  const st=dState(),lim=st.done?30:DST[dStage(st)];
+  if(!audio.paused){cancelAnimationFrame(raf);audio.pause();$('dplay').textContent='▶';return}
+  try{audio.currentTime=0}catch(e){}const p=audio.play();if(p)p.catch(()=>{});
+  $('dplay').textContent='■';cancelAnimationFrame(raf);
+  const tick=()=>{const t=audio.currentTime;$('dpg').style.width=Math.min(t,DMAX)/DMAX*100+'%';if(t>=lim){audio.pause();$('dplay').textContent='▶';return}raf=requestAnimationFrame(tick)};
+  raf=requestAnimationFrame(tick);
+}
+$('dplay').onclick=dPlay;
+function dGuess(g){
+  const st=dState();if(st.done)return;
+  st.g.push(g);if(g.r==='ok'){st.done=true;st.win=true}else if(st.g.length>=6)st.done=true;
+  dSave(st);$('din').value='';$('dsug').classList.add('hide');dArch();
+  cancelAnimationFrame(raf);audio.pause();$('dplay').textContent='▶';
+  dDraw();
+}
+$('dskip').onclick=()=>dGuess({r:'skip',t:'',a:''});
+let dT=0,dQ=0;
+$('din').oninput=()=>{
+  clearTimeout(dT);const q=$('din').value.trim();
+  if(q.length<2){$('dsug').classList.add('hide');return}
+  dT=setTimeout(async()=>{
+    const my=++dQ;
+    try{
+      const d=await jsonp(`https://api.deezer.com/search?q=${encodeURIComponent(q)}&limit=8&output=jsonp`);
+      if(my!==dQ)return;
+      const rs=(d.data||[]).filter((r,i,a)=>a.findIndex(x=>norm(x.title)===norm(r.title)&&norm(x.artist.name)===norm(r.artist.name))===i).slice(0,6);
+      D.sug=rs;
+      $('dsug').innerHTML=rs.length?rs.map((r,i)=>`<button data-sg="${i}">${esc(r.title)}<br><small>${esc(r.artist.name)}</small></button>`).join(''):'<button disabled>No encuentro nada con eso</button>';
+      $('dsug').classList.remove('hide');
+    }catch(e){}
+  },280);
+};
+$('dsug').onclick=e=>{
+  const b=e.target.closest('[data-sg]');if(!b)return;
+  const r=D.sug[+b.dataset.sg],s=D.song;
+  const ti=x=>norm(x).replace(/ feat.*| ft .*| with .*/,'').trim(),a1=x=>norm(x).split(' ')[0];
+  const artOk=a1(r.artist.name)===a1(s.a)||norm(s.a).includes(norm(r.artist.name))||norm(r.artist.name).includes(norm(s.a));
+  let res='no';
+  if((s.did&&r.id===s.did)||(ti(r.title)===ti(s.t)&&artOk))res='ok';
+  else if(artOk)res='art';
+  dGuess({r:res,t:r.title,a:r.artist.name});
+};
+function dEnd(st){
+  const s=D.song,sq=st.g.map(g=>g.r==='ok'?'🟩':g.r==='art'?'🟨':g.r==='skip'?'⬛':'🟥').join('')+'⬜'.repeat(Math.max(0,6-st.g.length));
+  const txt=`¿Cuál es, tronco? 📅 ${DAILY[D.cat].n} #${D.n}\n🔊${sq}\ncualestronco.es`;
+  $('dend').innerHTML=`<p class="big" style="text-align:center;margin:0 0 14px;color:${st.win?'#7ee081':'var(--acc)'}">${st.win?(st.g.length===1?'¡A la primera, máquina!':'¡La sacaste en '+st.g.length+'!'):'¡No se la sabe ni Perry!'}</p>
+    <div class="rev">${s.cover?`<img src="${esc(s.cover)}" alt="">`:''}<div><p class="mute" style="margin:0">Era…</p><p class="ttl">${esc(s.t)}</p><p style="margin:4px 0 0;font-size:18px">${esc(s.a)}</p>${s.link&&/^https:\/\//.test(s.link)?`<a class="btn dz" href="${esc(s.link)}" target="_blank" rel="noopener">Escuchar entera en Deezer</a>`:''}</div></div>
+    <p style="text-align:center;font-size:26px;letter-spacing:2px;margin:16px 0 8px">${sq}</p>
+    <div class="row" style="justify-content:center"><button class="pri" id="dshare">Compartir resultado</button><span class="mute" id="dsmsg"></span></div>
+    <p class="mute" style="text-align:center;font-size:14px;margin:14px 0 0">Mañana, otra. Mientras, prueba otro diario o el archivo.</p>`;
+  $('dshare').onclick=async()=>{try{if(navigator.share){await navigator.share({text:txt});return}await navigator.clipboard.writeText(txt);$('dsmsg').textContent='Copiado, pégalo en el grupo'}catch(e){}};
+}
 
 document.addEventListener('keydown',e=>{
   if(!G||$('game').classList.contains('hide')||e.target.tagName==='INPUT')return;
