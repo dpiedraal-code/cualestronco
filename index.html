@@ -93,7 +93,7 @@ input,select{font:inherit;font-size:16px;background:#0f1116;color:var(--ink);bor
 
   <div class="card">
     <h2>Modo de juego</h2>
-    <p class="mute" style="margin:-6px 0 10px;font-size:13px">Versión 31 · las canciones no se repiten hasta que salgan todas las del modo. <button id="reset" class="x" style="padding:4px 6px;min-height:0;font-size:13px;text-decoration:underline">Olvidar las ya jugadas</button></p>
+    <p class="mute" style="margin:-6px 0 10px;font-size:13px">Versión 32 · las canciones no se repiten hasta que salgan todas las del modo. <button id="reset" class="x" style="padding:4px 6px;min-height:0;font-size:13px;text-decoration:underline">Olvidar las ya jugadas</button></p>
     <p class="mute" style="margin:-4px 0 12px;font-size:14px">Toca uno. Con «Mezcla de todo» salen de todos.</p>
     <div class="row" id="cats"></div>
     <button id="amode" class="chip" style="margin-top:12px;width:100%">🎤 Por artistas: elige de 3 a 5</button>
@@ -1193,6 +1193,8 @@ function dEnd(st){
   $('dshare').onclick=async()=>{try{if(navigator.share){await navigator.share({text:txt});return}await navigator.clipboard.writeText(txt);$('dsmsg').textContent='Copiado, pégalo en el grupo'}catch(e){}};
 }
 
+/* auto-actualizar si hay versión nueva */
+try{const cur=(document.body.innerHTML.match(/Versión (\d+)/)||[])[1];fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=(t.match(/Versión (\d+)/)||[])[1];if(m&&cur&&m!==cur&&!sessionStorage.getItem('upd'+m)){sessionStorage.setItem('upd'+m,'1');location.replace(location.pathname+'?v='+m+location.hash)}}).catch(()=>{})}catch(e){}
 document.addEventListener('keydown',e=>{
   if(!G||$('game').classList.contains('hide')||e.target.tagName==='INPUT')return;
   if(e.code==='Space'&&G.phase==='play'){e.preventDefault();if(G.crono){if(!G.started)$('cgo').click()}else togglePlay()}
