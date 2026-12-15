@@ -93,7 +93,7 @@ input,select{font:inherit;font-size:16px;background:#0f1116;color:var(--ink);bor
 
   <div class="card">
     <h2>Modo de juego</h2>
-    <p class="mute" style="margin:-6px 0 10px;font-size:13px">Versión 34 · las canciones no se repiten hasta que salgan todas las del modo. <button id="reset" class="x" style="padding:4px 6px;min-height:0;font-size:13px;text-decoration:underline">Olvidar las ya jugadas</button></p>
+    <p class="mute" style="margin:-6px 0 10px;font-size:13px">Versión 35 · las canciones no se repiten hasta que salgan todas las del modo. <button id="reset" class="x" style="padding:4px 6px;min-height:0;font-size:13px;text-decoration:underline">Olvidar las ya jugadas</button></p>
     <p class="mute" style="margin:-4px 0 12px;font-size:14px">Toca uno. Con «Mezcla de todo» salen de todos.</p>
     <div class="row" id="cats"></div>
     <button id="amode" class="chip" style="margin-top:12px;width:100%">🎤 Por artistas: elige de 3 a 5</button>
@@ -197,6 +197,18 @@ dialog ol{padding-left:20px;margin:0 0 12px}dialog li{margin-bottom:8px}
 .cval span{display:block;font:700 clamp(72px,24vw,120px)/1 'Space Grotesk',sans-serif;color:var(--acc)}
 .cval small{color:var(--mute);font-size:15px}
 #cbuzz .bz:disabled{opacity:.25}
+.wait{opacity:0;pointer-events:none}
+.in{animation:popin .6s cubic-bezier(.2,1.6,.4,1) both}
+.pc.in .blk{animation:rise .7s ease-out both}
+.pc.first.in .ava{animation:glow 1.6s ease-in-out infinite alternate}
+.pc.first.in .crown{animation:drop .7s cubic-bezier(.3,1.6,.5,1) both,bob 1.6s 1s ease-in-out infinite}
+#winner.sus{animation:pulse 1s ease-in-out infinite}
+@keyframes popin{from{opacity:0;transform:translateY(30px) scale(.8)}to{opacity:1;transform:none}}
+@keyframes drop{from{transform:translateY(-120px) rotate(-30deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes glow{from{box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--c),0 0 10px var(--c)}to{box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--c),0 0 40px var(--c)}}
+@keyframes pulse{50%{opacity:.5;transform:scale(.97)}}
+.aw{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}.aw:last-child{border:0}
+.aw .ic{font-size:32px;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,var(--c) 30%,transparent)}
 .bz.sel{outline:4px solid #fff;outline-offset:3px}
 .cnt{text-align:center;font-family:'Space Grotesk';font-weight:700;font-size:clamp(64px,22vw,110px);line-height:1;margin-top:24px}
 .bz.out{filter:grayscale(1);opacity:.25}
@@ -249,9 +261,12 @@ dialog ol{padding-left:20px;margin:0 0 12px}dialog li{margin-bottom:8px}
 <section id="end" class="hide">
   <p class="mute" style="margin:0 0 6px">Fin de la partida</p>
   <h1 id="winner" style="text-align:center"></h1>
+  <div class="row" style="justify-content:center"><button class="chip hide" id="skipPod">Saltar ⏭</button></div>
   <div class="podium" id="podium"></div>
   <div class="rank" id="rank"></div>
   <div id="confetti" aria-hidden="true"></div>
+  <div id="awards" class="card hide"></div>
+  <div id="endrest">
   <div id="adEnd"></div>
   <div class="row" style="margin-top:22px">
     <button id="again" class="pri">Revancha</button>
@@ -261,6 +276,7 @@ dialog ol{padding-left:20px;margin:0 0 12px}dialog li{margin-bottom:8px}
   <div class="card">
     <h2>Han sonado</h2>
     <ol class="played" id="played"></ol>
+  </div>
   </div>
 </section>
 
@@ -853,7 +869,7 @@ function reveal(){
   $('ban').onclick=()=>{const on=!ban.has(s.id);on?ban.add(s.id):ban.delete(s.id);LS.set('adv_ban',[...ban]);$('ban').textContent=on?'✓ No volverá a salir (toca para deshacer)':'No la conocemos, no ponerla más';$('ban').classList.toggle('on',on)};
   $('nx').onclick=()=>{
     G.win.forEach((v,i)=>G.players[i].pts+=v);
-    G.history.push({t:s.t,a:s.a,who:G.win.map((v,i)=>v?G.players[i].n+' +'+v:'').filter(Boolean).join(', ')||null});
+    G.history.push({t:s.t,a:s.a,g:G.win.map(v=>v),who:G.win.map((v,i)=>v?G.players[i].n+' +'+v:'').filter(Boolean).join(', ')||null});
     newRound();
   };
   playTo(30);
@@ -900,28 +916,75 @@ function cReveal(i,pts){
     <div class="row" style="justify-content:center;margin-top:18px"><button id="replay">Escucharla otra vez</button><button id="ban">No la conocemos, no ponerla más</button><button class="pri" id="nx">${last?'Ver resultados':'Siguiente canción'}</button></div>`;
   $('replay').onclick=()=>playTo(30);
   $('ban').onclick=()=>{const on=!ban.has(s.id);on?ban.add(s.id):ban.delete(s.id);LS.set('adv_ban',[...ban]);$('ban').textContent=on?'✓ No volverá a salir (toca para deshacer)':'No la conocemos, no ponerla más';$('ban').classList.toggle('on',on)};
-  $('nx').onclick=()=>{G.history.push({t:s.t,a:s.a,who:p&&pts>0?p.n+' +'+pts:null});newRound()};
+  $('nx').onclick=()=>{G.history.push({t:s.t,a:s.a,g:G.players.map((q,k)=>k===i?pts:0),who:p&&pts>0?p.n+' +'+pts:null});newRound()};
   playTo(30);
 }
 
+let ac=null;
+function sfx(kind){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t0=ac.currentTime,g=ac.createGain();g.connect(ac.destination);
+    if(kind==='drum'){const len=2.2,buf=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),d=buf.getChannelData(0);
+      for(let i=0;i<d.length;i++){const t=i/ac.sampleRate,hit=(t*(10+t*14))%1;d[i]=(Math.random()*2-1)*Math.exp(-hit*18)*(.25+t/len*.6)}
+      const src=ac.createBufferSource();src.buffer=buf;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=900;src.connect(f);f.connect(g);g.gain.value=.9;src.start(t0)}
+    else if(kind==='pop'){const o=ac.createOscillator();o.type='triangle';o.frequency.setValueAtTime(420,t0);o.frequency.exponentialRampToValueAtTime(840,t0+.12);o.connect(g);g.gain.setValueAtTime(.25,t0);g.gain.exponentialRampToValueAtTime(.001,t0+.25);o.start(t0);o.stop(t0+.3)}
+    else if(kind==='fanfare'){[523,659,784,1047,784,1047].forEach((f,i)=>{const o=ac.createOscillator(),gg=ac.createGain();o.type='square';o.frequency.value=f;o.connect(gg);gg.connect(ac.destination);const st=t0+i*.14+(i>3?.12:0),du=i===5?.7:.16;gg.gain.setValueAtTime(.08,st);gg.gain.exponentialRampToValueAtTime(.001,st+du);o.start(st);o.stop(st+du+.05)})}
+    else if(kind==='sad'){[392,370,349,330].forEach((f,i)=>{const o=ac.createOscillator(),gg=ac.createGain();o.type='sawtooth';o.frequency.value=f;o.connect(gg);gg.connect(ac.destination);const st=t0+i*.35;gg.gain.setValueAtTime(.05,st);gg.gain.exponentialRampToValueAtTime(.001,st+(i===3?.9:.33));o.start(st);o.stop(st+1)})}
+  }catch(e){}
+}
+function awards(r){
+  const P=G.players,H=(G.history||[]).filter(h=>Array.isArray(h.g)),out=[];
+  if(P.length<2||!H.length)return out;
+  const last=r[r.length-1];if(last.pts<r[0].pts)out.push(['🍺','Paga la ronda',last]);
+  let best=null,bl=0;P.forEach((p,i)=>{let c=0,m=0;H.forEach(h=>{if(h.g[i]>0){c++;m=Math.max(m,c)}else c=0});if(m>bl){bl=m;best=p}});
+  if(best&&bl>=3)out.push(['🔥','Racha de '+bl+' seguidas',best]);
+  const half=Math.floor(H.length/2);
+  if(half>=2&&r[0].pts>r[1].pts){const wi=P.indexOf(r[0]);const sums=P.map((p,i)=>H.slice(0,half).reduce((a,h)=>a+(h.g[i]||0),0));if(sums[wi]<Math.max(...sums))out.push(['🚀','Remontada épica',r[0]])}
+  let cold=null,cz=-1;P.forEach((p,i)=>{const z=H.filter(h=>!(h.g[i]>0)).length;if(z>cz){cz=z;cold=p}});
+  if(cold&&cz>=Math.ceil(H.length/2)&&cold!==last)out.push(['🥶','El congelado ('+cz+' a cero)',cold]);
+  let fast=null,fb=0;P.forEach((p,i)=>{const w=H.filter(h=>h.g[i]>0&&h.g[i]===Math.max(...h.g)).length;if(w>fb){fb=w;fast=p}});
+  if(fast&&fb>=2&&fast!==r[0])out.push(['🎯','Francotirador ('+fb+' rondas ganadas)',fast]);
+  return out;
+}
 function finish(){
-  stop();show('end');
+  stop();show('end');window.scrollTo(0,0);
   const r=[...G.players].sort((a,b)=>b.pts-a.pts);
   const tie=r.length>1&&r[0].pts===r[1].pts;
   const sp=p=>{const i=p.n.indexOf(' ');return i>0?[p.n.slice(0,i),p.n.slice(i+1)]:['',p.n]};
   const place=r.map(p=>r.findIndex(q=>q.pts===p.pts)+1);
-  $('winner').textContent=tie?'¡Empate en lo más alto!':`¡Gana ${sp(r[0])[1]}!`;
   const order=r.length>=3?[1,0,2]:r.length===2?[1,0]:[0];
   const H={1:150,2:105,3:75};
-  $('podium').innerHTML=order.map(i=>{const p=r[i],[em,nm]=sp(p),pl=place[i];return `<div class="pc ${pl===1?'first':''}" style="--c:${p.c}">
+  $('winner').textContent='Y el podio es…';$('winner').classList.add('sus');
+  $('podium').innerHTML=order.map(i=>{const p=r[i],[em,nm]=sp(p),pl=place[i];return `<div class="pc ${pl===1?'first':''} wait" data-pl="${pl}" data-i="${i}" style="--c:${p.c}">
     ${pl===1?'<div class="crown">👑</div>':''}
     <div class="ava">${esc(em)}</div><div class="pn">${esc(nm)}</div><div class="pp">${p.pts} ${p.pts===1?'punto':'puntos'}</div>
     <div class="blk" style="height:${H[pl]||60}px"><span>${pl}</span></div></div>`}).join('');
   $('rank').innerHTML=r.slice(order.length).map((p,k)=>{const i=k+order.length;return `<div class="rk"><span class="n">${place[i]}</span><span class="dot" style="background:${p.c}"></span><span class="p">${esc(p.n)}</span><b>${p.pts}</b></div>`}).join('');
-  const cols=G.players.map(p=>p.c);
-  $('confetti').innerHTML=Array.from({length:70},(_,k)=>`<i style="left:${Math.random()*100}%;background:${cols[k%cols.length]};animation-delay:${(Math.random()*1.2).toFixed(2)}s;animation-duration:${(2.2+Math.random()*1.8).toFixed(2)}s;transform:rotate(${Math.random()*360|0}deg)"></i>`).join('');
+  $('rank').classList.add('wait');
+  const aw=awards(r);
+  $('awards').innerHTML=aw.length?`<h2>Premios de la noche</h2>${aw.map(([ic,t,p])=>`<div class="aw" style="--c:${p.c}"><span class="ic">${ic}</span><span><b>${esc(t)}</b><br><span class="mute">${esc(p.n)}</span></span></div>`).join('')}`:'';
+  $('awards').classList.toggle('hide',!aw.length);$('awards').classList.add('wait');
+  $('confetti').innerHTML='';$('endrest').classList.add('wait');
   $('adEnd').innerHTML=adSlot();adPush();
   $('played').innerHTML=G.history.map(h=>`<li>${esc(h.t)} — ${esc(h.a)}${h.who?' · <span style="color:var(--ink)">'+esc(h.who)+'</span>':''}</li>`).join('');
+  const show1=el=>{el.classList.remove('wait');el.classList.add('in')};
+  const steps=[];let t=900;
+  const byPl=pl=>[...$('podium').querySelectorAll(`.pc[data-pl="${pl}"]`)];
+  if(r.length>2){steps.push([t,()=>{$('rank').classList.remove('wait');byPl(3).forEach(show1);sfx('pop')}]);t+=1400}
+  if(r.length>1){steps.push([t,()=>{byPl(2).forEach(show1);sfx('pop')}]);t+=1200}
+  steps.push([t,()=>{$('winner').textContent='🥁 Y el ganador es…';sfx('drum')}]);t+=2400;
+  steps.push([t,()=>{byPl(1).forEach(show1);$('winner').classList.remove('sus');
+    $('winner').textContent=tie?'¡Empate en lo más alto!':`¡${sp(r[0])[1]} gana!`;sfx('fanfare');
+    const cols=G.players.map(p=>p.c);
+    $('confetti').innerHTML=Array.from({length:110},(_,k)=>`<i style="left:${Math.random()*100}%;background:${cols[k%cols.length]};animation-delay:${(Math.random()*1.4).toFixed(2)}s;animation-duration:${(2.4+Math.random()*2).toFixed(2)}s;transform:rotate(${Math.random()*360|0}deg)"></i>`).join('');
+    if(navigator.vibrate)try{navigator.vibrate([80,60,160])}catch(e){}}]);t+=1500;
+  steps.push([t,()=>{show1($('awards'));show1($('endrest'));if(aw.some(a=>a[0]==='🍺'))setTimeout(()=>sfx('sad'),400)}]);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  clearTimeout(window.podT);(window.podTs||[]).forEach(clearTimeout);
+  if(reduce){steps.forEach(([,f])=>f());return}
+  window.podTs=steps.map(([ms,f])=>setTimeout(f,ms));
+  $('skipPod').classList.remove('hide');
+  $('skipPod').onclick=()=>{(window.podTs||[]).forEach(clearTimeout);steps.forEach(([,f])=>{try{f()}catch(e){}});$('skipPod').classList.add('hide')};
+  window.podTs.push(setTimeout(()=>$('skipPod').classList.add('hide'),t));
 }
 
 /* ---------- contrarreloj online ---------- */
@@ -991,7 +1054,7 @@ function olClose(){
   const gains={};
   for(const p of olPlayersArr()){const a=OL.answers[p.id];const g=a&&a.i===OL.k?Math.max(1,10-Math.floor(a.ms/1500)):0;gains[p.id]=g;OL.players[p.id].pts+=g}
   const s=OL.cur;
-  OL.history.push({t:s.t,a:s.a,who:olPlayersArr().filter(p=>gains[p.id]).map(p=>p.n+' +'+gains[p.id]).join(', ')||null});
+  OL.history.push({t:s.t,a:s.a,g:olPlayersArr().map(p=>gains[p.id]||0),who:olPlayersArr().filter(p=>gains[p.id]).map(p=>p.n+' +'+gains[p.id]).join(', ')||null});
   const r={t:'r',n:OL.round,last:OL.round>=OL.rounds,k:OL.k,song:{t:s.t,a:s.a,cover:s.cover||'',link:s.link||''},gains,players:olPlayersArr()};
   olPub(r);olOn(r);
 }
