@@ -93,7 +93,7 @@ input,select{font:inherit;font-size:16px;background:#0f1116;color:var(--ink);bor
 
   <div class="card">
     <h2>Modo de juego</h2>
-    <p class="mute" style="margin:-6px 0 10px;font-size:13px">Versión 32 · las canciones no se repiten hasta que salgan todas las del modo. <button id="reset" class="x" style="padding:4px 6px;min-height:0;font-size:13px;text-decoration:underline">Olvidar las ya jugadas</button></p>
+    <p class="mute" style="margin:-6px 0 10px;font-size:13px">Versión 33 · las canciones no se repiten hasta que salgan todas las del modo. <button id="reset" class="x" style="padding:4px 6px;min-height:0;font-size:13px;text-decoration:underline">Olvidar las ya jugadas</button></p>
     <p class="mute" style="margin:-4px 0 12px;font-size:14px">Toca uno. Con «Mezcla de todo» salen de todos.</p>
     <div class="row" id="cats"></div>
     <button id="amode" class="chip" style="margin-top:12px;width:100%">🎤 Por artistas: elige de 3 a 5</button>
@@ -252,6 +252,7 @@ dialog ol{padding-left:20px;margin:0 0 12px}dialog li{margin-bottom:8px}
   <div class="podium" id="podium"></div>
   <div class="rank" id="rank"></div>
   <div id="confetti" aria-hidden="true"></div>
+  <div id="adEnd"></div>
   <div class="row" style="margin-top:22px">
     <button id="again" class="pri">Revancha</button>
     <button id="newp">Cambiar jugadores o música</button>
@@ -411,7 +412,7 @@ dialog ol{padding-left:20px;margin:0 0 12px}dialog li{margin-bottom:8px}
 <footer class="foot">
   <div class="row" style="justify-content:center"><button id="share" class="chip">Compartir el juego</button></div>
   <p>Fragmentos de 30 s vía la API pública de Deezer. Toda la música pertenece a sus artistas y discográficas; aquí solo se escucha un trozo y se enlaza a la canción entera.</p>
-  <p><a href="privacidad.html">Privacidad y aviso legal</a> · Proyecto sin ánimo de lucro hecho por amigos</p>
+  <p><a href="sobre.html">Quiénes somos</a> · <a href="adivina-la-cancion/">Juegos por estilo y artista</a> · <a href="privacidad.html">Privacidad y cookies</a> · <a href="aviso-legal.html">Aviso legal</a></p>
 </footer>
 </main>
 
@@ -919,6 +920,7 @@ function finish(){
   $('rank').innerHTML=r.slice(order.length).map((p,k)=>{const i=k+order.length;return `<div class="rk"><span class="n">${place[i]}</span><span class="dot" style="background:${p.c}"></span><span class="p">${esc(p.n)}</span><b>${p.pts}</b></div>`}).join('');
   const cols=G.players.map(p=>p.c);
   $('confetti').innerHTML=Array.from({length:70},(_,k)=>`<i style="left:${Math.random()*100}%;background:${cols[k%cols.length]};animation-delay:${(Math.random()*1.2).toFixed(2)}s;animation-duration:${(2.2+Math.random()*1.8).toFixed(2)}s;transform:rotate(${Math.random()*360|0}deg)"></i>`).join('');
+  $('adEnd').innerHTML=adSlot();adPush();
   $('played').innerHTML=G.history.map(h=>`<li>${esc(h.t)} — ${esc(h.a)}${h.who?' · <span style="color:var(--ink)">'+esc(h.who)+'</span>':''}</li>`).join('');
 }
 
@@ -1189,9 +1191,27 @@ function dEnd(st){
     <div class="rev">${s.cover?`<img src="${esc(s.cover)}" alt="">`:''}<div><p class="mute" style="margin:0">Era…</p><p class="ttl">${esc(s.t)}</p><p style="margin:4px 0 0;font-size:18px">${esc(s.a)}</p>${s.link&&/^https:\/\//.test(s.link)?`<a class="btn dz" href="${esc(s.link)}" target="_blank" rel="noopener">Escuchar entera en Deezer</a>`:''}</div></div>
     <p style="text-align:center;font-size:26px;letter-spacing:2px;margin:16px 0 8px">${sq}</p>
     <div class="row" style="justify-content:center"><button class="pri" id="dshare">Compartir resultado</button><span class="mute" id="dsmsg"></span></div>
-    <p class="mute" style="text-align:center;font-size:14px;margin:14px 0 0">Mañana, otra. Mientras, prueba otro diario o el archivo.</p>`;
+    <p class="mute" style="text-align:center;font-size:14px;margin:14px 0 0">Mañana, otra. Mientras, prueba otro diario o el archivo.</p>${adSlot()}`;adPush();
   $('dshare').onclick=async()=>{try{if(navigator.share){await navigator.share({text:txt});return}await navigator.clipboard.writeText(txt);$('dsmsg').textContent='Copiado, pégalo en el grupo'}catch(e){}};
 }
+
+/* ---------- anuncios (desactivados hasta tener cuenta de AdSense) ---------- */
+// Al aprobar AdSense: pon aquí tu id (ca-pub-...) y el id del bloque de anuncio.
+const ADS={client:'',slot:''};
+function adSlot(){return ADS.client&&ADS.slot?`<ins class="adsbygoogle" style="display:block;margin-top:18px" data-ad-client="${ADS.client}" data-ad-slot="${ADS.slot}" data-ad-format="auto" data-full-width-responsive="true"></ins>`:''}
+function adPush(){if(!ADS.client||!ADS.slot)return;try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}}
+if(ADS.client){const sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+ADS.client;document.head.appendChild(sc)}
+
+/* ---------- enlaces directos: ?diario=reg · ?modo=grita&cat=reg · ?modo=grita&artista=Nombre ---------- */
+{const q=new URLSearchParams(location.search);
+ const dz=q.get('diario'),md=q.get('modo'),ct=q.get('cat'),ar=q.get('artista');
+ if(dz&&DAILY[dz]){show('daily');dOpen(dz,dayNum())}
+ else if(md==='grita'||md==='crono'||md==='online'){
+   setMode(md);
+   if(ct==='mix'){cats=new Set(Object.keys(CAT));drawCats()}else if(ct&&CAT[ct]){cats=new Set([ct]);drawCats()}
+   if(ar){$('amode').click();addArt(ar);$('amsg').textContent='Añade 2 artistas más para empezar'}
+   show('setup');
+ }}
 
 /* auto-actualizar si hay versión nueva */
 try{const cur=(document.body.innerHTML.match(/Versión (\d+)/)||[])[1];fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=(t.match(/Versión (\d+)/)||[])[1];if(m&&cur&&m!==cur&&!sessionStorage.getItem('upd'+m)){sessionStorage.setItem('upd'+m,'1');location.replace(location.pathname+'?v='+m+location.hash)}}).catch(()=>{})}catch(e){}
