@@ -93,7 +93,7 @@ input,select{font:inherit;font-size:16px;background:#0f1116;color:var(--ink);bor
 
   <div class="card">
     <h2>Modo de juego</h2>
-    <p class="mute" style="margin:-6px 0 10px;font-size:13px">Versión 41 · las canciones no se repiten hasta que salgan todas las del modo. <button id="reset" class="x" style="padding:4px 6px;min-height:0;font-size:13px;text-decoration:underline">Olvidar las ya jugadas</button></p>
+    <p class="mute" style="margin:-6px 0 10px;font-size:13px">Versión 42 · las canciones no se repiten hasta que salgan todas las del modo. <button id="reset" class="x" style="padding:4px 6px;min-height:0;font-size:13px;text-decoration:underline">Olvidar las ya jugadas</button></p>
     <p class="mute" style="margin:-4px 0 12px;font-size:14px">Toca uno. Con «Mezcla de todo» salen de todos.</p>
     <div class="row" id="cats"></div>
     <button id="amode" class="chip" style="margin-top:12px;width:100%">🎤 Por artistas: elige de 3 a 5</button>
@@ -102,8 +102,6 @@ input,select{font:inherit;font-size:16px;background:#0f1116;color:var(--ink);bor
       <div class="row" id="achosen" style="margin-top:10px"></div>
       <p class="mute" style="font-size:13px;margin:12px 0 6px">O toca alguno:</p>
       <div class="row" id="asug"></div>
-      <p class="mute" style="font-size:13px;margin:14px 0 6px">Dificultad:</p>
-      <div class="row" id="adiff"><button class="chip on" data-d="0">👵 Se la sabe hasta mi abuela</button><button class="chip" data-d="1">🎧 Fan de verdad</button><button class="chip" data-d="2">🕵️ No se la sabe ni Perry</button></div>
       <p class="mute" style="font-size:13px;margin:10px 0 0">En este modo el artista ya lo sabéis: solo puntúa decir la canción o cantarla.</p>
       <p id="amsg" style="color:var(--acc);margin:8px 0 0"></p>
     </div>
@@ -113,8 +111,8 @@ input,select{font:inherit;font-size:16px;background:#0f1116;color:var(--ink);bor
       <div id="pres" style="margin-top:10px;display:grid;gap:8px"></div>
       <p id="pmsg" class="mute" style="font-size:13px;margin:8px 0 0"></p>
     </div>
-    <p class="mute" style="font-size:13px;margin:16px 0 6px">Dificultad (cuánto suena y desde dónde):</p>
-    <div class="row" id="gdiff"><button class="chip on" data-gd="-1">📈 Progresiva</button><button class="chip" data-gd="0">🟢 Fácil</button><button class="chip" data-gd="1">🟠 Media</button><button class="chip" data-gd="2">🔴 Modo Perry</button></div>
+    <p class="mute" style="font-size:13px;margin:16px 0 6px">Dificultad (cada ronda se pone un poco más difícil):</p>
+    <div class="row" id="gdiff"><button class="chip on" data-gd="0">👵 Se la sabe hasta mi abuela</button><button class="chip" data-gd="1">🎧 Normal</button><button class="chip" data-gd="2">🕵️ No se la sabe ni Perry</button></div>
     <div class="row" style="margin-top:16px">
       <label for="rounds" class="mute">Canciones por partida</label>
       <select id="rounds"><option>10</option><option selected>15</option><option>20</option><option>30</option></select>
@@ -436,7 +434,7 @@ dialog ol{padding-left:20px;margin:0 0 12px}dialog li{margin-bottom:8px}
     <h2>📣 Grítalo</h2>
     <ol>
       <li>Poned vuestros nombres (de 2 a 8), cada uno con su color y emoji, y elegid la música: un estilo, <b>Por artistas</b> o una <b>playlist de Deezer</b>.</li>
-      <li>Dad al <b>▶</b>: suenan <b>10 segundos</b> de una canción al azar.</li>
+      <li>Dad al <b>▶</b>: suena un trozo de una canción al azar. Elegid la dificultad (👵 abuela, 🎧 normal o 🕵️ Perry): cada ronda suena menos tiempo y desde un trozo más raro.</li>
       <li><b>Gritad</b> el título y el artista en cuanto la sepáis.</li>
       <li>Pulsad <b>Ver qué canción era</b> y tocad a quien acertó: un toque <b>+1</b> (artista o canción), dos toques <b>+2</b> (las dos), tres para quitar.</li>
       <li>Al final, podio con el ganador.</li>
@@ -698,7 +696,6 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-help]')){
   const d=$('helpd');d.showModal?d.showModal():d.setAttribute('open','')}});
 $('share').onclick=async()=>{const url=location.origin+location.pathname;try{if(navigator.share){await navigator.share({title:'¿Cuál es, tronco?',text:'Suenan 10 segundos, ¿quién la saca antes?',url});return}await navigator.clipboard.writeText(url);$('share').textContent='Enlace copiado'}catch(e){}};
 let AM=false,arts=[],adiff=0;
-$('adiff').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;adiff=+b.dataset.d;$('adiff').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
 const SUG=['Bad Bunny','Quevedo','Karol G','Feid','Rosalía','Aitana','Estopa','Melendi','El Canto del Loco','Fito & Fitipaldis','Camela','Omar Montes','Linkin Park','Nirvana','Green Day','Eminem','Drake','Dua Lipa','Taylor Swift','Shakira'];
 function drawArts(){
   $('achosen').innerHTML=arts.map((a,i)=>`<button class="chip on" data-ri="${i}">${esc(a)} ✕</button>`).join('')||'<span class="mute" style="font-size:14px">Aún no has elegido ninguno</span>';
@@ -739,7 +736,7 @@ async function loadPlaylist(){
   }
   for(let i=out.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[out[i],out[j]]=[out[j],out[i]]}
   const fresh=out.filter(x=>!used.has(x.id)&&!ban.has(x.id));
-  G.adeck=(fresh.length>=5?fresh:out.filter(x=>!ban.has(x.id)));
+  G.adeck=[...out.filter(x=>used.has(x.id)&&!ban.has(x.id)),...fresh];
 }
 async function loadArtists(){
   const per=[];
@@ -759,7 +756,7 @@ async function loadArtists(){
       list.length=0;list.push(...pick);
       for(let i=list.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[list[i],list[j]]=[list[j],list[i]]}
       const fresh=list.filter(x=>!used.has(x.id)&&!ban.has(x.id));
-      per.push(fresh.length>=5?fresh:list.filter(x=>!ban.has(x.id)));
+      per.push([...list.filter(x=>used.has(x.id)&&!ban.has(x.id)),...fresh]);
     }catch(e){}
   }
   const out=[];let k=0;
@@ -770,9 +767,14 @@ $('reset').onclick=()=>{used.clear();ban.clear();LS.set('adv_used',[]);LS.set('a
 
 /* ---------- songs ---------- */
 const LV=[{n:'🟢 Calentando',dur:10,cdur:15,odur:12,off:[0,0],ooff:[0,5]},{n:'🟠 Se pone serio',dur:6,cdur:12,odur:8,off:[3,10],ooff:[5,15]},{n:'🔴 Modo Perry',dur:3,cdur:10,odur:5,off:[8,17],ooff:[10,20]}];
-let GDIFF=-1;
-const lvl=(r,N,d=GDIFF)=>{if(d>=0)return d;const p=r/N;return p<=1/3?0:p<=2/3?1:2};
-const lvOff=l=>LV[l].off[0]+Math.random()*(LV[l].off[1]-LV[l].off[0]);
+let GDIFF=0;
+// Siempre progresivo: la dificultad elegida marca el punto de partida y cada ronda aprieta un poco más.
+const DP=[{dur:[10,5],cdur:[15,8],odur:[12,6],off:[0,10]},{dur:[8,3],cdur:[12,6],odur:[9,4],off:[3,15]},{dur:[5,2],cdur:[9,5],odur:[6,3],off:[8,20]}];
+function lvP(r,N,d=GDIFF){
+  d=Math.max(0,Math.min(2,d|0));const p=N>1?(r-1)/(N-1):0,D=DP[d],L=([a,b])=>a+(b-a)*p;
+  const tier=Math.min(2,d+(p<1/3?0:p<2/3?1:2));const mo=L(D.off);
+  return{tier,dur:Math.round(L(D.dur)),cdur:Math.round(L(D.cdur)),odur:Math.round(L(D.odur)),off:Math.round((mo*.4+Math.random()*mo*.6)*10)/10};
+}
 const DMAP={reg:'reg',es:'es',rock:'rock'};
 function catLines(c){const base=SONGS[c].split('\n');const extra=DMAP[c]&&typeof DAILY!=='undefined'?DAILY[DMAP[c]].l.split('\n').filter(l=>l&&l!=='---'):[];const seen=new Set(),out=[];for(const l of base.concat(extra)){const k=norm(l.split('|')[1]||'');if(!seen.has(k)){seen.add(k);out.push(l)}}return out}
 function buildDeck(){
@@ -859,10 +861,12 @@ $('start').onclick=()=>{
   else if(PM){show('game');G.pending=loadPlaylist().then(nextSong);newRound()}
   else{buildDeck();show('game');G.pending=nextSong();newRound()}
 };
-$('gdiff').onclick=e=>{const b=e.target.closest('[data-gd]');if(!b)return;GDIFF=+b.dataset.gd;$('gdiff').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
-$('again').onclick=()=>{
+$('gdiff').onclick=e=>{const b=e.target.closest('[data-gd]');if(!b)return;GDIFF=+b.dataset.gd;adiff=GDIFF;$('gdiff').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
+$('again').onclick=async()=>{
   if(G&&G.online){if(OL&&OL.role==='host')olRematch();return}
-  G.players.forEach(p=>p.pts=0);G.round=0;G.history=[];show('game');newRound()};
+  G.players.forEach(p=>p.pts=0);G.round=0;G.history=[];
+  if((G.am||G.pm)&&(G.adeck||[]).length<G.rounds){if(G.am)await loadArtists();else await loadPlaylist()}
+  show('game');newRound()};
 $('newp').onclick=()=>{stop();show('setup')};
 
 function drawScores(){
@@ -873,7 +877,7 @@ async function newRound(){
   G.round++;
   if(G.round>G.rounds)return finish();
   Object.assign(G,{stage:0,out:new Set(),buzz:null,phase:'load'});
-  G.lv=lvl(G.round,G.rounds);G.dur=LV[G.lv].dur;G.cdur=LV[G.lv].cdur;G.off=lvOff(G.lv);
+  {const P=lvP(G.round,G.rounds);G.lv=P.tier;G.dur=P.dur;G.cdur=P.cdur;G.off=P.off}
   $('rnd').textContent=`Canción ${G.round} de ${G.rounds} · ${LV[G.lv].n}`;
   $('ctag').textContent='';$('ctag').classList.add('hide');drawScores();
   $('loading').classList.remove('hide');$('loading').textContent='Cargando canción…';
@@ -974,7 +978,7 @@ function cReveal(i,pts){
 
 let ac=null;
 function sfx(kind){
-  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t0=ac.currentTime,g=ac.createGain();g.connect(ac.destination);
+  try{if(document.hidden)return;ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t0=ac.currentTime,g=ac.createGain();g.connect(ac.destination);
     if(kind==='drum'){const len=2.2,buf=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),d=buf.getChannelData(0);
       for(let i=0;i<d.length;i++){const t=i/ac.sampleRate,hit=(t*(10+t*14))%1;d[i]=(Math.random()*2-1)*Math.exp(-hit*18)*(.25+t/len*.6)}
       const src=ac.createBufferSource();src.buffer=buf;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=900;src.connect(f);f.connect(g);g.gain.value=.9;src.start(t0)}
@@ -1038,7 +1042,7 @@ function finish(){
   steps.push([t,()=>{byPl(1).forEach(show1);$('winner').classList.remove('sus');$('stage').classList.remove('on');
     document.body.classList.add('flash');$('end').classList.add('shake');setTimeout(()=>{document.body.classList.remove('flash');$('end').classList.remove('shake')},600);
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)fire();
-    if(G.champ){try{audio.src=G.champ.url;audio.currentTime=0;audio.volume=1;audio.play().catch(()=>{})}catch(e){}}
+    if(G.champ&&!document.hidden){try{audio.src=G.champ.url;audio.currentTime=0;audio.volume=1;audio.play().catch(()=>{})}catch(e){}}
     if(r.length>1&&!tie){const d=r[0].pts-r[1].pts;$('margin').textContent=d<=2?`¡Por los pelos! Solo ${d} ${d===1?'punto':'puntos'} de diferencia`:d>=Math.max(10,r[0].pts/2)?`¡Paliza histórica! ${d} puntos de ventaja`:`Ganó por ${d} puntos`}
     $('winner').textContent=tie?'¡Empate en lo más alto!':`¡${sp(r[0])[1]} gana!`;sfx('fanfare');
     const cols=G.players.map(p=>p.c);
@@ -1060,6 +1064,9 @@ function finish(){
 const OLC=['#e21b3c','#1368ce','#d89e00','#26890c'],OLS=['▲','◆','●','■'],ODUR=15;
 const rid=n=>Array.from({length:n},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
 let OL=null;
+function hushAll(){try{audio.pause()}catch(e){}try{cancelAnimationFrame(raf)}catch(e){}try{$('play').textContent='▶'}catch(e){}try{if(ac&&ac.state==='running')ac.suspend()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hushAll()});
+window.addEventListener('pagehide',hushAll);window.addEventListener('blur',()=>{if(document.hidden)hushAll()});
 function olPub(m){m.from=OL.me.id;return fetch('https://ntfy.sh/'+OL.topic,{method:'POST',body:JSON.stringify(m)}).catch(()=>{})}
 function olSub(){
   if(!OL)return;
@@ -1119,9 +1126,9 @@ async function olNext(){
   const s=await OL.pending;
   if(!s){olPub({t:'err'});olOn({t:'err'});return}
   OL.pending=nextSong();OL.cur=s;
-  const lv=lvl(OL.round,OL.rounds);
+  const P=lvP(OL.round,OL.rounds),lv=P.tier;
   const o=makeOpts(s,lv);
-  const q={t:'q',n:OL.round,N:OL.rounds,url:s.url,opts:o.list,k:o.k,lv,dur:LV[lv].odur,off:Math.round((LV[lv].ooff[0]+Math.random()*(LV[lv].ooff[1]-LV[lv].ooff[0]))*10)/10,hideA:lv>=1};
+  const q={t:'q',n:OL.round,N:OL.rounds,url:s.url,opts:o.list,k:o.k,lv,dur:P.odur,off:P.off,hideA:lv>=1};
   OL.answers={};OL.k=o.k;
   olPub(q);olOn(q);
   clearTimeout(OL.to);OL.to=setTimeout(olClose,(q.dur+7)*1000);
@@ -1139,7 +1146,7 @@ const VST={
   kind:{n:'Paso 1',t:'🔁 Revancha: ¿a qué jugamos?',s:'Votad: ¿géneros o artistas?',o:[['gen','🎵 Por género'],['art','🎤 Por artistas']]},
   cat:{n:'Paso 2',t:'🎵 ¿Qué género?',s:'Gana el más votado. Si hay empate, decide la suerte.',o:null},
   art:{n:'Paso 2',t:'🎤 Elige tu artista',s:'Cada uno pone el que quiera. Si se repite, no pasa nada.',o:[]},
-  diff:{n:'Paso 3',t:'🎚️ ¿Qué dificultad?',s:'📈 Progresiva: empieza fácil y acaba en Modo Perry.',o:[['-1','📈 Progresiva'],['0','🟢 Fácil'],['1','🟠 Media'],['2','🔴 Modo Perry']]},
+  diff:{n:'Paso 3',t:'🎚️ ¿Qué dificultad?',s:'Da igual cuál: cada ronda se pone un poco más difícil.',o:[['0','👵 Se la sabe hasta mi abuela'],['1','🎧 Normal'],['2','🕵️ No se la sabe ni Perry']]},
   load:{n:'',t:'🎶 Preparando canciones…',s:'¡Que empiece la revancha!',o:[]}
 };
 VST.cat.o=[...Object.entries(CAT),['mix','🎲 Mezcla de todo']];
@@ -1168,14 +1175,14 @@ function olTally(){
   setTimeout(()=>{
     if(st==='kind'){OL.reKind=w;olVote(w==='art'?'art':'cat')}
     else if(st==='cat'){OL.reCat=w;olVote('diff')}
-    else if(st==='diff'){GDIFF=+w;olRestart()}
+    else if(st==='diff'){GDIFF=+w;adiff=GDIFF;olRestart()}
   },1500);
 }
 async function olRestart(){
   olVote('load');
   Object.values(OL.players).forEach(p=>p.pts=0);OL.round=0;OL.history=[];OL.closed=null;
   PM=null;
-  if(OL.reKind==='art'){AM=true;arts=OL.reArts.slice();adiff=GDIFF<0?1:GDIFF;G={am:true,pm:false,players:[],rounds:OL.rounds,round:0,history:[]};await loadArtists();OL.pool=(G.adeck||[]).map(x=>({t:x.t,a:x.a}))}
+  if(OL.reKind==='art'){AM=true;arts=OL.reArts.slice();adiff=GDIFF;G={am:true,pm:false,players:[],rounds:OL.rounds,round:0,history:[]};await loadArtists();OL.pool=(G.adeck||[]).map(x=>({t:x.t,a:x.a}))}
   else{AM=false;cats=OL.reCat==='mix'?new Set(Object.keys(CAT)):new Set([OL.reCat]);G={am:false,pm:false,players:[],rounds:OL.rounds,round:0,history:[]};buildDeck();OL.pool=[...cats].flatMap(c=>catLines(c).map(l=>{const[a,t]=l.split('|');return{t,a,c}}))}
   if(OL.pool.length<4){AM=false;cats=new Set(Object.keys(CAT));G.am=false;buildDeck();OL.pool=[...cats].flatMap(c=>catLines(c).map(l=>{const[a,t]=l.split('|');return{t,a,c}}))}
   OL.pending=nextSong();
