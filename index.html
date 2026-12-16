@@ -93,12 +93,12 @@ input,select{font:inherit;font-size:16px;background:#0f1116;color:var(--ink);bor
 
   <div class="card">
     <h2>Modo de juego</h2>
-    <p class="mute" style="margin:-6px 0 10px;font-size:13px">Versión 43 · las canciones no se repiten hasta que salgan todas las del modo. <button id="reset" class="x" style="padding:4px 6px;min-height:0;font-size:13px;text-decoration:underline">Olvidar las ya jugadas</button></p>
+    <p class="mute" style="margin:-6px 0 10px;font-size:13px">Versión 44 · las canciones no se repiten hasta que salgan todas las del modo. <button id="reset" class="x" style="padding:4px 6px;min-height:0;font-size:13px;text-decoration:underline">Olvidar las ya jugadas</button></p>
     <p class="mute" style="margin:-4px 0 12px;font-size:14px">Toca uno. Con «Mezcla de todo» salen de todos.</p>
     <div class="row" id="cats"></div>
     <button id="amode" class="chip" style="margin-top:12px;width:100%">🎤 Por artistas: elige de 3 a 5</button>
     <div id="apanel" class="hide" style="margin-top:12px">
-      <form id="aform" class="row"><input id="ain" placeholder="Escribe un artista" style="flex:1" autocomplete="off"><button>Añadir</button></form>
+      <form id="aform" class="row asearch"><input id="ain" placeholder="Escribe un artista" style="flex:1" autocomplete="off"><button>Añadir</button><div class="dsug asug2 hide" id="asug2"></div></form>
       <div class="row" id="achosen" style="margin-top:10px"></div>
       <p class="mute" style="font-size:13px;margin:12px 0 6px">O toca alguno:</p>
       <div class="row" id="asug"></div>
@@ -339,7 +339,7 @@ dialog ol{padding-left:20px;margin:0 0 12px}dialog li{margin-bottom:8px}
   <p class="mute" id="vsub" style="margin-top:-6px"></p>
   <div class="vopts" id="vopts"></div>
   <form id="vart" class="hide" autocomplete="off">
-    <div class="row"><input id="vain" maxlength="40" placeholder="Escribe un artista" style="flex:1;min-width:0"><button class="pri" type="submit">Votar</button></div>
+    <div class="row asearch"><input id="vain" maxlength="40" placeholder="Escribe un artista" style="flex:1;min-width:0"><button class="pri" type="submit">Votar</button><div class="dsug asug2 hide" id="vsug2"></div></div>
     <div class="row" id="vasug" style="margin-top:10px"></div>
   </form>
   <div class="card" style="margin-top:16px"><h2>Votos</h2><div id="vwho"></div></div>
@@ -381,6 +381,8 @@ dialog ol{padding-left:20px;margin:0 0 12px}dialog li{margin-bottom:8px}
 .dsearch{position:relative;margin-top:14px}
 .dsearch input{width:100%}
 .dsug{position:absolute;left:0;right:0;top:100%;z-index:3;max-height:330px;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:4px;overflow:hidden}
+.asearch{position:relative}
+.asug2 button{display:flex!important;align-items:center;gap:10px}.asug2 img{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;background:#2d313c}
 .dsug button{display:block;width:100%;text-align:left;border-radius:0;background:transparent;border-bottom:1px solid var(--line);padding:10px 12px;min-height:44px}
 .dsug small{color:var(--mute)}
 .arch{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:10px}
@@ -701,8 +703,34 @@ function drawArts(){
   $('achosen').innerHTML=arts.map((a,i)=>`<button class="chip on" data-ri="${i}">${esc(a)} ✕</button>`).join('')||'<span class="mute" style="font-size:14px">Aún no has elegido ninguno</span>';
   $('asug').innerHTML=SUG.filter(a=>!arts.includes(a)).map(a=>`<button class="chip" data-sa="${esc(a)}">${esc(a)}</button>`).join('');
 }
+const ARTID={};
+async function artistSearch(q){
+  const qt=toks(q);if(!qt.length)return[];
+  const local=[...new Set(localCat().map(r=>r.artist.name))].map(n=>({name:n,sc:fuzzyScore(qt,n)})).filter(x=>x.sc>=0).sort((a,b)=>b.sc-a.sc).slice(0,4);
+  let dz=[];
+  try{const d=await jsonp(`https://api.deezer.com/search/artist?q=${encodeURIComponent(q)}&limit=10&output=jsonp`);
+    dz=(d.data||[]).map(a=>({name:a.name,id:a.id,pic:a.picture_small||'',fans:a.nb_fan||0,ok:fuzzyScore(qt,a.name)>=0}));
+    dz.sort((a,b)=>(b.ok-a.ok)||(b.fans-a.fans));
+  }catch(e){}
+  const out=[],seen=new Set();
+  const okd=dz.filter(x=>x.ok);for(const x of [...okd,...local,...(okd.length||local.length?[]:dz)]){const k=norm(x.name);if(seen.has(k))continue;seen.add(k);
+    const z=dz.find(d=>norm(d.name)===k);out.push(z||{name:x.name});if(out.length>=7)break}
+  return out;
+}
+const fansTxt=n=>n>=1e6?(n/1e6).toFixed(1).replace('.0','')+' M de fans':n>=1e3?Math.round(n/1e3)+' mil fans':n?n+' fans':'';
+function artistSuggest(inp,box,onPick){
+  let T=0,Q=0,list=[];
+  inp.addEventListener('input',()=>{clearTimeout(T);const q=inp.value.trim();if(q.length<2){box.classList.add('hide');list=[];return}
+    T=setTimeout(async()=>{const my=++Q;const rs=await artistSearch(q);if(my!==Q)return;list=rs;
+      box.innerHTML=rs.length?rs.map((r,i)=>`<button type="button" data-ai="${i}">${r.pic?`<img src="${r.pic}" alt="">`:'<img alt="">'}<span>${esc(r.name)}<br><small>${fansTxt(r.fans)}</small></span></button>`).join(''):'<button type="button" disabled>No encuentro ese artista</button>';
+      box.classList.remove('hide')},250)});
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-ai]');if(!b)return;const r=list[+b.dataset.ai];if(r.id)ARTID[r.name]=r.id;box.classList.add('hide');inp.value='';list=[];onPick(r.name)});
+  document.addEventListener('click',e=>{if(!box.contains(e.target)&&e.target!==inp)box.classList.add('hide')});
+  return async()=>{const q=inp.value.trim();if(!q)return null;let r=list[0];if(!r){const rs=await artistSearch(q);r=rs[0]}box.classList.add('hide');if(!r)return q;if(r.id)ARTID[r.name]=r.id;inp.value='';list=[];return r.name};
+}
 function addArt(a){a=a.trim();if(!a||arts.some(x=>x.toLowerCase()===a.toLowerCase()))return;if(arts.length>=5){$('amsg').textContent='Máximo 5 artistas';return}$('amsg').textContent='';arts.push(a);drawArts()}
-$('aform').onsubmit=e=>{e.preventDefault();addArt($('ain').value);$('ain').value=''};
+const aPickTop=artistSuggest($('ain'),$('asug2'),n=>addArt(n));
+$('aform').onsubmit=async e=>{e.preventDefault();const n=await aPickTop();if(n)addArt(n)};
 $('achosen').onclick=e=>{const b=e.target.closest('[data-ri]');if(b){arts.splice(+b.dataset.ri,1);drawArts()}};
 $('asug').onclick=e=>{const b=e.target.closest('[data-sa]');if(b)addArt(b.dataset.sa)};
 $('amode').onclick=()=>{AM=!AM;$('amode').classList.toggle('on',AM);$('apanel').classList.toggle('hide',!AM);$('cats').style.opacity=AM?.3:1;drawArts()};
@@ -788,8 +816,9 @@ async function loadArtists(){
   const per=[];
   for(const name of arts){
     try{
-      const a=await jsonp(`https://api.deezer.com/search/artist?q=${encodeURIComponent(name)}&limit=1&output=jsonp`);
-      const art=a.data&&a.data[0];if(!art)continue;
+      let art=ARTID[name]?{id:ARTID[name],name}:null;
+      if(!art){const a=await jsonp(`https://api.deezer.com/search/artist?q=${encodeURIComponent(name)}&limit=10&output=jsonp`);const qt=toks(name);const ds=(a.data||[]);art=ds.filter(x=>fuzzyScore(qt,x.name)>=0).sort((x,y)=>(y.nb_fan||0)-(x.nb_fan||0))[0]||ds[0]}
+      if(!art)continue;
       const tp=await jsonp(`https://api.deezer.com/artist/${art.id}/top?limit=50&output=jsonp`);
       const seen=new Set(),list=[];
       for(const r of tp.data||[]){
@@ -1255,7 +1284,8 @@ function olSendVote(val){
   if(OL.role!=='host'&&OL.lastVS){OL.lastVS.votes={...OL.lastVS.votes,[OL.me.id]:val};drawVote(OL.lastVS)}
 }
 $('vopts').onclick=e=>{const b=e.target.closest('[data-vk]');if(b&&!b.disabled)olSendVote(b.dataset.vk)};
-$('vart').onsubmit=e=>{e.preventDefault();const v=$('vain').value.trim();if(v)olSendVote(v)};
+const vPickTop=artistSuggest($('vain'),$('vsug2'),n=>{$('vain').value=n;olSendVote(n)});
+$('vart').onsubmit=async e=>{e.preventDefault();const n=await vPickTop();if(n){$('vain').value=n;olSendVote(n)}};
 $('vasug').onclick=e=>{const b=e.target.closest('[data-va]');if(b){$('vain').value=b.dataset.va;olSendVote(b.dataset.va)}};
 $('vclose').onclick=()=>{if(OL&&OL.role==='host')olTally()};
 $('vleave').onclick=()=>{if(confirm('¿Salir de la sala?'))olLeave()};
