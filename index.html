@@ -93,7 +93,7 @@ input,select{font:inherit;font-size:16px;background:#0f1116;color:var(--ink);bor
 
   <div class="card">
     <h2>Modo de juego</h2>
-    <p class="mute" style="margin:-6px 0 10px;font-size:13px">Versión 42 · las canciones no se repiten hasta que salgan todas las del modo. <button id="reset" class="x" style="padding:4px 6px;min-height:0;font-size:13px;text-decoration:underline">Olvidar las ya jugadas</button></p>
+    <p class="mute" style="margin:-6px 0 10px;font-size:13px">Versión 43 · las canciones no se repiten hasta que salgan todas las del modo. <button id="reset" class="x" style="padding:4px 6px;min-height:0;font-size:13px;text-decoration:underline">Olvidar las ya jugadas</button></p>
     <p class="mute" style="margin:-4px 0 12px;font-size:14px">Toca uno. Con «Mezcla de todo» salen de todos.</p>
     <div class="row" id="cats"></div>
     <button id="amode" class="chip" style="margin-top:12px;width:100%">🎤 Por artistas: elige de 3 a 5</button>
@@ -105,9 +105,9 @@ input,select{font:inherit;font-size:16px;background:#0f1116;color:var(--ink);bor
       <p class="mute" style="font-size:13px;margin:10px 0 0">En este modo el artista ya lo sabéis: solo puntúa decir la canción o cantarla.</p>
       <p id="amsg" style="color:var(--acc);margin:8px 0 0"></p>
     </div>
-    <button id="pmode" class="chip" style="margin-top:10px;width:100%">📀 Una playlist de Deezer</button>
+    <button id="pmode" class="chip" style="margin-top:10px;width:100%">📀 Una playlist (Spotify o Deezer)</button>
     <div id="ppanel" class="hide" style="margin-top:12px">
-      <form id="pform" class="row"><input id="pin" placeholder="Busca, p. ej. «España 2000», o pega el enlace" style="flex:1" autocomplete="off"><button>Buscar</button></form>
+      <form id="pform" class="row"><input id="pin" placeholder="Pega el enlace de Spotify o Deezer, o busca" style="flex:1" autocomplete="off"><button>Buscar</button></form>
       <div id="pres" style="margin-top:10px;display:grid;gap:8px"></div>
       <p id="pmsg" class="mute" style="font-size:13px;margin:8px 0 0"></p>
     </div>
@@ -708,7 +708,7 @@ $('asug').onclick=e=>{const b=e.target.closest('[data-sa]');if(b)addArt(b.datase
 $('amode').onclick=()=>{AM=!AM;$('amode').classList.toggle('on',AM);$('apanel').classList.toggle('hide',!AM);$('cats').style.opacity=AM?.3:1;drawArts()};
 let PM=null;
 function offModes(){AM=false;$('amode').classList.remove('on');$('apanel').classList.add('hide');PMoff()}
-function PMoff(){PM=null;$('pmode').classList.remove('on');$('ppanel').classList.add('hide');$('pmode').textContent='📀 Una playlist de Deezer'}
+function PMoff(){PM=null;$('pmode').classList.remove('on');$('ppanel').classList.add('hide');$('pmode').textContent='📀 Una playlist (Spotify o Deezer)'}
 $('cats').addEventListener('click',()=>{offModes();$('cats').style.opacity=1});
 $('amode').addEventListener('click',()=>{PMoff()});
 $('pmode').onclick=()=>{const open=$('ppanel').classList.contains('hide');AM=false;$('amode').classList.remove('on');$('apanel').classList.add('hide');$('ppanel').classList.toggle('hide',!open);$('pmode').classList.toggle('on',open||!!PM);$('cats').style.opacity=open||PM?.3:1};
@@ -716,6 +716,17 @@ function plRow(p){return `<button class="plr" data-pid="${p.id}" data-pt="${esc(
 $('pform').onsubmit=async e=>{
   e.preventDefault();const v=$('pin').value.trim();if(!v)return;
   $('pres').innerHTML='';$('pmsg').textContent='Buscando…';
+  if(/spotify\.com|spotify\.link|spotify\.app\.link|^spotify:/i.test(v)){
+    if(!SPX){$('pmsg').textContent='La conexión con Spotify todavía no está activada. De momento, busca la playlist por su nombre en Deezer.';return}
+    $('pmsg').textContent='Leyendo la playlist de Spotify…';
+    try{
+      const r=await fetch(SPX+'?u='+encodeURIComponent(v));const d=await r.json();
+      if(!d.tracks||!d.tracks.length)throw 0;
+      setPM({sp:true,title:d.name||'Playlist de Spotify',tracks:d.tracks.filter(x=>x.t&&x.a)});
+      $('pmsg').textContent='';
+    }catch(err){$('pmsg').textContent='No he podido leer esa playlist. Comprueba que es pública y vuelve a probar.'}
+    return;
+  }
   const id=(v.match(/playlist\/(\d+)/)||v.match(/^(\d{5,})$/)||[])[1];
   if(/link\.deezer\.com|deezer\.page\.link/.test(v)&&!id){$('pmsg').textContent='Los enlaces cortos de Deezer no se pueden abrir desde aquí. Escribe el nombre de la playlist y búscala.';return}
   try{
@@ -725,8 +736,43 @@ $('pform').onsubmit=async e=>{
     $('pmsg').textContent=rs.length?'Toca la que quieras.':'No he encontrado ninguna. Prueba con otras palabras.';
   }catch(err){$('pmsg').textContent='No se ha podido buscar. Inténtalo otra vez.'}
 };
+function setPM(pm){PM=pm;$('ppanel').classList.add('hide');$('pmode').classList.add('on');$('pmode').textContent=(pm.sp?'🟢 ':'📀 ')+pm.title+' · tocar para cambiar';$('cats').style.opacity=.3}
 $('pres').onclick=e=>{const b=e.target.closest('[data-pid]');if(!b)return;PM={id:b.dataset.pid,title:b.dataset.pt};$('ppanel').classList.add('hide');$('pmode').classList.add('on');$('pmode').textContent='📀 '+PM.title+' · tocar para cambiar';$('cats').style.opacity=.3};
+const SPX='';// URL del intermediario de Spotify (Cloudflare Worker). Vacío = desactivado.
+async function loadSpotify(){
+  const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+  const need=Math.max(G.rounds||15,10)+8,d=GDIFF;
+  const pl=PM.tracks.map(x=>({cat:'sp',a:x.a,t:x.t.replace(/\s+-\s+.*(remaster|version|versión|edit|live|directo|mono|stereo|en vivo).*$/i,'').trim(),id:norm(x.a)+'|'+norm(x.t),lk:1})).filter(x=>!ban.has(x.id));
+  // artistas que más salen en la playlist
+  const cnt={};pl.forEach(x=>{const k=x.a;cnt[k]=(cnt[k]||0)+1});
+  const topArts=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0]);
+  const fresh=shuf(pl.filter(x=>!used.has(x.id))),stale=shuf(pl.filter(x=>used.has(x.id)));
+  // cuántas "de fuera" de la playlist: más cuanto más difícil o si ya se han gastado las de la playlist
+  const shareExtra=[0,.3,.55][d];
+  let nExtra=Math.max(Math.round(need*shareExtra),need-fresh.length);
+  const extra=[];
+  if(nExtra>0&&topArts.length){
+    const rng=[[0,12],[5,30],[15,50]][d];const per=[];
+    for(const name of topArts){
+      try{const a=await jsonp(`https://api.deezer.com/search/artist?q=${encodeURIComponent(name)}&limit=1&output=jsonp`);const art=a.data&&a.data[0];if(!art)continue;
+        const tp=await jsonp(`https://api.deezer.com/artist/${art.id}/top?limit=50&output=jsonp`);const seen=new Set(pl.map(x=>norm(x.t))),l=[];
+        for(const r of tp.data||[]){const k=norm(r.title);if(!r.preview||seen.has(k)||/remix|live|en vivo|karaoke|instrumental|acoustic|sped up|slowed/i.test(r.title))continue;seen.add(k);
+          l.push({cat:'sp',a:r.artist.name,t:r.title,id:norm(r.artist.name)+'|'+k,url:r.preview,link:r.link,src:'Deezer',cover:r.album&&(r.album.cover_big||r.album.cover_medium)||''})}
+        let pick=l.slice(rng[0],rng[1]);if(pick.length<4)pick=l;
+        per.push(shuf(pick.filter(x=>!used.has(x.id)&&!ban.has(x.id))));
+      }catch(e){}
+    }
+    while(extra.length<nExtra&&per.some(l=>l.length)){for(const l of per){if(l.length&&extra.length<nExtra)extra.push(l.pop())}}
+  }
+  // orden de la partida: primero las de la playlist (las que os sabéis), al final las más rebuscadas
+  const R=G.rounds||15,all=fresh.concat(stale);
+  const nX=Math.min(extra.length,Math.max(Math.round(R*shareExtra),R-all.length));
+  // la partida: primero las de la playlist (las que os sabéis) y en las últimas rondas las más rebuscadas; luego reservas
+  const order=[...all.slice(0,R-nX),...extra.slice(0,nX),...all.slice(R-nX),...extra.slice(nX)];
+  G.adeck=order.reverse();
+}
 async function loadPlaylist(){
+  if(PM&&PM.sp)return loadSpotify();
   const out=[];let url=`https://api.deezer.com/playlist/${PM.id}/tracks?limit=100&index=0&output=jsonp`;
   for(let page=0;page<4&&url;page++){
     try{const d=await jsonp(url+(url.includes('output=jsonp')?'':'&output=jsonp'));
@@ -839,7 +885,7 @@ async function lookup(e){
 }
 let fails=0;const diag={};
 async function nextSong(){
-  if(G&&(G.am||G.pm)){const s=(G.adeck||[]).pop();if(!s)return null;used.add(s.id);saveUsed();return s}
+  if(G&&(G.am||G.pm)){while(true){const s=(G.adeck||[]).pop();if(!s)return null;used.add(s.id);saveUsed();if(!s.lk)return s;try{return await lookup(s)}catch(e){}}}
   while(true){
     if(!deck.length)buildDeck();
     const e=deck.pop();
